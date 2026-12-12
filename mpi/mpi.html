@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MPI</title>
+<meta name="claude:search" content="Pemutar media pembelajaran interaktif satu pertemuan: materi bergambar, kuis cek pemahaman, kegiatan, tugas, refleksi, dan tiket keluar. Tampilan aplikasi belajar di HP dengan mode tayang untuk proyektor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mesin/gaya.css">
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top">
+  <button class="ib" aria-label="Kembali ke Belajar" onclick="MPI_KEMBALI()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <div class="ttl"><small id="kecil"></small><b id="besar">Memuat…</b></div>
+  <button class="tb" id="tayang" aria-pressed="false" title="Mode tayang untuk proyektor"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Tayang</button>
+ </div>
+ <div class="steps" id="steps"></div>
+</header>
+
+<main id="main"></main>
+
+
+<div class="bar">
+ <button class="btn g" id="prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+ <button class="btn" id="next">Mulai</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div id="mcard">
+ <h2 id="mT">Box Perunggu · Aksesoris</h2><p id="mP">Hadiah dari guru karena MPI selesai</p>
+ <svg id="big" viewBox="0 0 260 240" aria-hidden="true">
+  <defs>
+   <radialGradient id="gl"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffb45c" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+   <linearGradient id="bF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7a46a"/><stop offset="1" stop-color="#9c5c2a"/></linearGradient>
+   <linearGradient id="bS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9763f"/><stop offset="1" stop-color="#6e3d17"/></linearGradient>
+   <linearGradient id="bT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c48c"/><stop offset="1" stop-color="#d1904f"/></linearGradient>
+   <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#e8c98e"/></linearGradient>
+  </defs>
+  <circle id="glow" cx="130" cy="70" r="140" fill="url(#gl)"/>
+  <g id="prize"><g transform="translate(130 40) scale(1.15) translate(-100 -40)" id="prizeArt"></g></g>
+  <g id="bx">
+   <ellipse cx="130" cy="214" rx="80" ry="10" fill="#000" opacity=".3"/>
+   <path d="M60 130 L130 156 L130 214 L60 190 Z" fill="url(#bF)"/>
+   <path d="M200 130 L130 156 L130 214 L200 190 Z" fill="url(#bS)"/>
+   <path d="M92 142 L104 146 L104 204 L92 200 Z M156 146 L168 142 L168 200 L156 204 Z" fill="url(#rib)" opacity=".9"/>
+   <g id="lid">
+    <path d="M52 112 L130 84 L208 112 L130 140 Z" fill="url(#bT)"/>
+    <path d="M52 112 L130 140 L130 158 L52 130 Z" fill="url(#bF)"/>
+    <path d="M208 112 L130 140 L130 158 L208 130 Z" fill="url(#bS)"/>
+    <path d="M90 98 L102 94 L170 126 L158 130 Z M160 98 L170 102 L102 130 L92 126 Z" fill="url(#rib)"/>
+    <path d="M130 112 q-26 -34 -6 -34 q10 0 6 34 q-4 -34 6 -34 q20 0 -6 34 Z" fill="url(#rib)" stroke="#d9b67a" stroke-width="1.5"/>
+   </g>
+  </g>
+ </svg>
+ <div><button class="mbtn" id="mBtn">Buka box</button></div>
+</div></div>
+</div>
+
+<script>
+/* Dibuka dari web pusat (?dari=pusat): kemajuan disimpan ke server, tombol kembali ke menu Belajar. */
+window.DARI_PUSAT=new URLSearchParams(location.search).get('dari')==='pusat';
+window.MPI_KEMBALI=function(){location.href=DARI_PUSAT?'../#belajar':'index.html';};
+if(DARI_PUSAT)document.write('<script src="../config.js"><\/script><script src="../api.js"><\/script>');
+</script>
+<script src="mesin/ikon.js"></script>
+<script src="mesin/ilus.js"></script>
+<script src="mesin/mesin.js"></script>
+<script>
+(function(){const id=(new URLSearchParams(location.search).get('id')||'').replace(/[^a-z0-9\-\/]/g,'');
+ if(!id){document.getElementById('besar').textContent='MPI tidak ditemukan';return;}
+ const s=document.createElement('script');s.src='isi/'+id+'.js';s.onerror=()=>{document.getElementById('besar').textContent='MPI tidak ditemukan';};document.body.appendChild(s);})();
+</script>
+</body>
+</html>

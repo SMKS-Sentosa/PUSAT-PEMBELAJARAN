@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MPI Semester 2</title>
+<meta name="claude:search" content="Daftar 96 media pembelajaran interaktif (MPI) semester 2 untuk enam mapel SMK: KKA, PBO, Dunia Kerja, Proses Bisnis, Informatika XI dan XII. Pilih mapel dan pertemuan untuk membuka MPI berisi materi bergambar, cek pemahaman, kegiatan, tugas, dan refleksi. Tampilan seperti aplikasi belajar di HP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10212b;--mute:#5d707a;--line:#e3eaee;--bg:#f3f7f9}
+*{box-sizing:border-box;margin:0}
+body{background:#dfe8ec;font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;min-height:100dvh}
+.app{width:100%;max-width:760px;background:var(--bg);padding:18px 16px 40px;min-height:100dvh}
+h1{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mute);font-weight:600;font-size:13.5px;margin:4px 0 14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 12px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.tabs button{flex:none;border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:700 13px "Plus Jakarta Sans";color:var(--mute);cursor:pointer}
+.tabs button.on{border-color:var(--c);background:var(--c);color:#fff}
+.head{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c));margin-bottom:12px;position:relative;overflow:hidden}
+.head::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14)}
+.head small{font-weight:700;opacity:.9}.head h2{font-size:19px;font-weight:800;line-height:1.25;margin-top:2px}
+.head p{font-size:13px;font-weight:600;opacity:.9;margin-top:6px}
+.bab{font-size:12px;font-weight:800;color:var(--mute);margin:16px 2px 6px;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+a.it{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:12px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(16,33,43,.05);transition:transform .15s}
+a.it:hover{transform:translateY(-2px)}
+.no{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c))}
+.it b{display:block;font-size:14.5px;font-weight:800;line-height:1.3}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tg{font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px;background:var(--line);color:var(--mute)}
+.tg.s{background:#fdeeed;color:#b33b37}.tg.i{background:#e3f4f7;color:#0a6f86}.tg.k{background:#e8eaff;color:#4452c4}
+.note{font-size:12.5px;color:var(--mute);font-weight:600;margin-top:18px}
+</style>
+</head>
+<body><div class="app">
+<h1>MPI Semester 2</h1>
+<p class="sub">Media Pembelajaran Interaktif · 1 pertemuan = 1 MPI (2 JP)</p>
+<div class="tabs" id="tabs"></div>
+<div id="isi"></div>
+<p class="note">Rancangan. Di web pusat, MPI dibuka guru per kelas per pertemuan dan kemajuan siswa tersimpan.</p>
+</div>
+<script src="daftar.js"></script>
+<script>
+const W={x:['#37c0d4','#0a7f97'],xi:['#f6a35a','#c0601e'],xii:['#a68cf0','#5a3cb0']};
+let cur=+(location.hash.slice(1))||0;
+function show(i){cur=i;location.hash=i;const m=DAFTAR[i],t=m.items[0]?.tema||'x';
+ document.documentElement.style.setProperty('--c',W[t][1]);document.documentElement.style.setProperty('--c1',W[t][0]);
+ document.getElementById('tabs').innerHTML=DAFTAR.map((x,j)=>`<button class="${j===i?'on':''}" onclick="show(${j})">${x.nama.replace('Perkembangan ','').replace(' PPLG','')} · ${x.kelas.split(' ')[0]}</button>`).join('');
+ const nt=m.items.filter(x=>x.tugas).length;
+ let h=`<div class="head"><small>${m.kelas}</small><h2>${m.nama}</h2><p>${m.items.length} MPI · ${m.items.filter(x=>x.sumatif).length} sumatif · ${nt} tugas</p></div>`,bab='';
+ for(const x of m.items){if(x.bab&&x.bab!==bab){if(bab)h+='</div>';bab=x.bab;h+=`<div class="bab">${bab}</div><div class="grid">`;}
+  h+=`<a class="it" href="mpi.html?id=${x.id}"><span class="no">${x.p}</span><span><b>${x.judul}</b><span class="tags">${x.sumatif?'<span class="tg s">Sumatif</span>':''}${x.tugas?`<span class="tg ${x.tugas==='kelompok'?'k':'i'}">Tugas ${x.tugas}</span>`:''}<span class="tg">2 JP</span></span></span></a>`;}
+ document.getElementById('isi').innerHTML=h+(bab?'</div>':'');}
+show(Math.min(cur,DAFTAR.length-1));
+</script>
+</body></html>
