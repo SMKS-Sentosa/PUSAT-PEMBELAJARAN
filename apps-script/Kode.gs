@@ -1,16 +1,27 @@
 /* Pusat Pengajaran SMKS Sentosa — server (Google Apps Script + Google Sheets).
-   Cara pasang ada di pusat/PANDUAN.md.
+   Cara pasang ada di PANDUAN.md.
    JANGAN menaruh sandi, kunci, atau data siswa di file ini (repo bersifat publik).
    Semua rahasia disimpan di Script Properties dan dibuat otomatis oleh pasang(). */
 
-const VERSI = '1';
+const VERSI = '2';
 const LEMBAR = {
-  Kelas: ['id', 'nama', 'tingkat', 'mapel'],
-  Siswa: ['id', 'nama', 'login', 'kelas', 'garam', 'hash', 'aktif', 'karakter', 'dibuat', 'terakhir'],
+  Kelas: ['id', 'nama', 'tingkat', 'mapel', 'hadiahMpi'],
+  Siswa: ['id', 'nama', 'login', 'kelas', 'garam', 'hash', 'aktif', 'karakter', 'dibuat', 'terakhir', 'pakai'],
   Sesi: ['token', 'peran', 'pengguna', 'dibuat', 'kadaluarsa'],
   Buka: ['kelas', 'mpi', 'waktu'],
-  Kemajuan: ['siswa', 'mpi', 'waktu']
+  Kemajuan: ['siswa', 'mpi', 'waktu'],
+  Box: ['id', 'siswa', 'kat', 'tingkat', 'alasan', 'sumber', 'dibuat', 'dibuka', 'item']
 };
+/* Jumlah bentuk item per kategori per tingkat (tiap bentuk punya 3 varian warna).
+   Saat ada item baru di folder item/, naikkan angkanya di sini. */
+const ITEM_JUMLAH = {
+  kostum: { P: 20, S: 20, E: 20 },
+  aksesoris: { P: 20, S: 20, E: 20 },
+  pet: { P: 20, S: 20, E: 20 }
+};
+const ITEM_VARIAN = 3;
+const KATEGORI = ['kostum', 'aksesoris', 'pet'];
+const TINGKAT = ['P', 'S', 'E'];
 const KELAS_AWAL = [
   ['x-far', 'X FAR', 'X', 'kka-x'],
   ['x-kep', 'X KEP', 'X', 'kka-x'],
@@ -38,16 +49,7 @@ function pasang() {
     Logger.log('Google Sheet data dibuat: ' + ss.getUrl() + '  (JANGAN dibagikan ke siapa pun)');
   }
   _buku = ss;
-  Object.keys(LEMBAR).forEach(function (n) {
-    let sh = ss.getSheetByName(n);
-    if (!sh || sh.getLastRow() === 0) {
-      if (!sh) sh = ss.insertSheet(n);
-      sh.getRange(1, 1, 1, LEMBAR[n].length).setValues([LEMBAR[n]]);
-      sh.setFrozenRows(1);
-    }
-  });
-  const kl = ss.getSheetByName('Kelas');
-  if (kl.getLastRow() < 2) kl.getRange(2, 1, KELAS_AWAL.length, 4).setValues(KELAS_AWAL);
+  siapkanData();
   if (!p.getProperty('RAHASIA')) p.setProperty('RAHASIA', acak(48));
   if (!p.getProperty('GURU_HASH')) {
     const kode = acakKode(8);
@@ -79,6 +81,7 @@ function doPost(e) {
   let hasil;
   try {
     const q = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (PropertiesService.getScriptProperties().getProperty('VERSI_DATA') !== VERSI) kunci(siapkanData);
     const a = AKSI[q.aksi];
     if (!a) throw galat('Aksi tidak dikenal.');
     const sesi = a.peran === 'umum' ? null : cekSesi(q.token, a.peran);
@@ -178,7 +181,8 @@ const AKSI = {
     return {
       peran: 'siswa', id: s.id, nama: s.nama,
       kelas: kelas.filter(function (k) { return ids.indexOf(k.id) >= 0; }),
-      karakter: s.karakter ? JSON.parse(s.karakter) : null
+      karakter: s.karakter ? JSON.parse(s.karakter) : null,
+      pakai: bacaPakai(s)
     };
   } },
 
@@ -206,7 +210,8 @@ const AKSI = {
       if (ids.indexOf(b.kelas) >= 0) buka[b.mpi] = Math.max(buka[b.mpi] || 0, Number(b.waktu) || 0);
     });
     const selesai = baca('Kemajuan').filter(function (x) { return x.siswa === s.id; }).map(function (x) { return x.mpi; });
-    return { buka: buka, selesai: selesai };
+    const boxBaru = baca('Box').filter(function (b) { return b.siswa === s.id && !b.dibuka; }).length;
+    return { buka: buka, selesai: selesai, boxBaru: boxBaru };
   } },
 
   mpiSelesai: { peran: 'siswa', jalan: function (d, sesi) {
@@ -214,11 +219,71 @@ const AKSI = {
     return kunci(function () {
       const s = siswaSesi(sesi);
       const ids = daftarKelas(s);
-      const dibuka = baca('Buka').some(function (b) { return b.mpi === mpi && ids.indexOf(b.kelas) >= 0; });
+      const dibuka = baca('Buka').filter(function (b) { return b.mpi === mpi && ids.indexOf(b.kelas) >= 0; })[0];
       if (!dibuka) throw galat('MPI ini belum dibuka guru untuk kelasmu.');
       const ada = baca('Kemajuan').some(function (x) { return x.siswa === s.id && x.mpi === mpi; });
-      if (!ada) tambahBaris('Kemajuan', { siswa: s.id, mpi: mpi, waktu: Date.now() });
-      return { tersimpan: true };
+      if (ada) return { tersimpan: true, box: null };
+      tambahBaris('Kemajuan', { siswa: s.id, mpi: mpi, waktu: Date.now() });
+      /* MPI selesai pertama kali = 1 box, jenisnya sesuai pengaturan guru untuk kelas itu */
+      const k = cariKelas(baca('Kelas'), dibuka.kelas);
+      const h = aturanHadiah(k);
+      const b = buatBox(s.id, h.kat, h.tingkat, 'MPI selesai: Pertemuan ' + Number(mpi.split('/p')[1]), 'mpi:' + mpi);
+      tambahBaris('Box', b);
+      return { tersimpan: true, box: { kat: b.kat, tingkat: b.tingkat } };
+    });
+  } },
+
+  hadiah: { peran: 'siswa', jalan: function (d, sesi) {
+    const s = siswaSesi(sesi);
+    const box = baca('Box').filter(function (b) { return b.siswa === s.id; });
+    return {
+      box: box.filter(function (b) { return !b.dibuka; }).map(function (b) {
+        return { id: b.id, kat: b.kat, tingkat: b.tingkat, alasan: b.alasan, dibuat: Number(b.dibuat) || 0 };
+      }).sort(function (a, b) { return b.dibuat - a.dibuat; }),
+      koleksi: box.filter(function (b) { return b.dibuka && b.item; }).map(function (b) { return String(b.item); }),
+      pakai: bacaPakai(s)
+    };
+  } },
+
+  bukaBox: { peran: 'siswa', jalan: function (d, sesi) {
+    return kunci(function () {
+      const s = siswaSesi(sesi);
+      const semua = baca('Box').filter(function (b) { return b.siswa === s.id; });
+      const b = semua.filter(function (x) { return x.id === d.id; })[0];
+      if (!b) throw galat('Box tidak ditemukan.');
+      if (b.dibuka) return { item: b.item ? String(b.item) : null, sudah: true };
+      const punya = {};
+      semua.forEach(function (x) { if (x.item) punya[String(x.item)] = 1; });
+      const calon = daftarItem(b.kat, b.tingkat).filter(function (x) { return !punya[x]; });
+      /* semua item di box ini sudah dimiliki: box disimpan sampai ada item baru */
+      if (!calon.length) return { habis: true };
+      b.item = calon[Math.floor(Math.random() * calon.length)];
+      b.dibuka = Date.now();
+      tulisBaris('Box', b);
+      return { item: b.item };
+    });
+  } },
+
+  simpanPakai: { peran: 'siswa', jalan: function (d, sesi) {
+    return kunci(function () {
+      const s = siswaSesi(sesi);
+      const punya = {};
+      baca('Box').forEach(function (b) { if (b.siswa === s.id && b.item) punya[String(b.item)] = 1; });
+      const cek = function (x, kat) {
+        if (x === null || x === undefined || x === '') return null;
+        x = String(x);
+        if (!punya[x] || x.charAt(0) !== kat.charAt(0)) throw galat('Ada item yang belum kamu miliki.');
+        return x;
+      };
+      const aks = [];
+      (Array.isArray(d.aksesoris) ? d.aksesoris : []).slice(0, 3).forEach(function (x) {
+        x = cek(x, 'aksesoris');
+        if (x && aks.indexOf(x) < 0) aks.push(x);
+      });
+      const pk = { kostum: cek(d.kostum, 'kostum'), aksesoris: aks, pet: cek(d.pet, 'pet') };
+      s.pakai = JSON.stringify(pk);
+      tulisBaris('Siswa', s);
+      return { pakai: pk };
     });
   } },
 
@@ -326,7 +391,7 @@ const AKSI = {
     baca('Kemajuan').forEach(function (x) { if (anggota.indexOf(x.siswa) >= 0) selesai[x.mpi] = (selesai[x.mpi] || 0) + 1; });
     const buka = {};
     baca('Buka').forEach(function (b) { if (b.kelas === k.id) buka[b.mpi] = Number(b.waktu) || 0; });
-    return { buka: buka, selesai: selesai, jumlah: anggota.length };
+    return { buka: buka, selesai: selesai, jumlah: anggota.length, hadiah: aturanHadiah(k) };
   } },
 
   bukaMpi: { peran: 'guru', jalan: function (d) {
@@ -340,10 +405,88 @@ const AKSI = {
       if (!d.buka) rows.reverse().forEach(function (b) { lembar('Buka').deleteRow(b._baris); });
       return { buka: !!d.buka };
     });
+  } },
+
+  /* ---- guru: hadiah (misteri box) ---- */
+  daftarHadiah: { peran: 'guru', jalan: function (d) {
+    const k = cariKelas(baca('Kelas'), d.kelas);
+    const anggota = baca('Siswa').filter(function (s) { return daftarKelas(s).indexOf(k.id) >= 0; });
+    const ids = {}; anggota.forEach(function (s) { ids[s.id] = 1; });
+    const box = baca('Box').filter(function (b) { return ids[b.siswa]; });
+    const siswa = anggota.map(function (s) {
+      const milik = box.filter(function (b) { return b.siswa === s.id; });
+      return { id: s.id, nama: s.nama, aktif: aktif(s),
+        belum: milik.filter(function (b) { return !b.dibuka; }).length,
+        item: milik.filter(function (b) { return b.item; }).length };
+    }).sort(function (a, b) { return a.nama < b.nama ? -1 : 1; });
+    const grup = {};
+    box.filter(function (b) { return b.sumber === 'guru'; }).forEach(function (b) {
+      const kunciG = [b.dibuat, b.kat, b.tingkat, b.alasan].join('|');
+      if (!grup[kunciG]) grup[kunciG] = { waktu: Number(b.dibuat) || 0, kat: b.kat, tingkat: b.tingkat, alasan: b.alasan, jumlah: 0 };
+      grup[kunciG].jumlah++;
+    });
+    const riwayat = Object.keys(grup).map(function (x) { return grup[x]; })
+      .sort(function (a, b) { return b.waktu - a.waktu; }).slice(0, 10);
+    return { siswa: siswa, riwayat: riwayat, hadiahMpi: aturanHadiah(k) };
+  } },
+
+  beriBox: { peran: 'guru', jalan: function (d) {
+    const kat = String(d.kat || ''), tingkat = String(d.tingkat || '');
+    if (KATEGORI.indexOf(kat) < 0 && kat !== 'acak') throw galat('Pilih kategori box.');
+    if (TINGKAT.indexOf(tingkat) < 0) throw galat('Pilih tingkat box.');
+    const alasan = bersihTeks(d.alasan, 80);
+    if (!alasan) throw galat('Tulis alasan singkat (dilihat siswa).');
+    const minta = (Array.isArray(d.siswa) ? d.siswa : []).map(String);
+    if (!minta.length) throw galat('Pilih minimal satu siswa.');
+    if (minta.length > 300) throw galat('Paling banyak 300 siswa sekali kirim.');
+    return kunci(function () {
+      const ada = {}; baca('Siswa').forEach(function (s) { ada[s.id] = 1; });
+      const now = Date.now(), list = [], lihat = {};
+      minta.forEach(function (id) {
+        if (!ada[id] || lihat[id]) return;
+        lihat[id] = 1;
+        const b = buatBox(id, kat, tingkat, alasan, 'guru');
+        b.dibuat = now;
+        list.push(b);
+      });
+      tambahBanyak('Box', list);
+      return { jumlah: list.length };
+    });
+  } },
+
+  aturHadiahMpi: { peran: 'guru', jalan: function (d) {
+    const kat = String(d.kat || ''), tingkat = String(d.tingkat || '');
+    if (KATEGORI.indexOf(kat) < 0 && kat !== 'acak') throw galat('Kategori tidak valid.');
+    if (TINGKAT.indexOf(tingkat) < 0) throw galat('Tingkat tidak valid.');
+    return kunci(function () {
+      const k = cariKelas(baca('Kelas'), d.kelas);
+      k.hadiahMpi = kat + ':' + tingkat;
+      tulisBaris('Kelas', k);
+      return { hadiahMpi: aturanHadiah(k) };
+    });
   } }
 };
 
 /* ================= Bantuan ================= */
+
+/* Membuat/menambah lembar dan kolom yang belum ada (dipanggil pasang() dan otomatis saat versi kode berubah). */
+function siapkanData() {
+  const ss = buku();
+  if (!ss) throw galat('Data belum dipasang. Jalankan fungsi pasang() di Apps Script.');
+  Object.keys(LEMBAR).forEach(function (n) {
+    let sh = ss.getSheetByName(n);
+    if (!sh) sh = ss.insertSheet(n);
+    const h = LEMBAR[n];
+    const lama = sh.getLastRow() ? sh.getRange(1, 1, 1, h.length).getValues()[0] : [];
+    if (lama.join('|') !== h.join('|')) {
+      sh.getRange(1, 1, 1, h.length).setValues([h]);
+      sh.setFrozenRows(1);
+    }
+  });
+  const kl = ss.getSheetByName('Kelas');
+  if (kl.getLastRow() < 2) kl.getRange(2, 1, KELAS_AWAL.length, 4).setValues(KELAS_AWAL);
+  PropertiesService.getScriptProperties().setProperty('VERSI_DATA', VERSI);
+}
 
 function galat(pesan, kode) { const e = new Error(pesan); e.pengguna = true; e.kode = kode || ''; return e; }
 
@@ -378,6 +521,35 @@ function kunci(f) {
   const l = LockService.getScriptLock();
   l.waitLock(20000);
   try { return f(); } finally { l.releaseLock(); }
+}
+
+function tambahBanyak(n, list) {
+  if (!list.length) return;
+  const sh = lembar(n), h = LEMBAR[n];
+  sh.getRange(sh.getLastRow() + 1, 1, list.length, h.length)
+    .setValues(list.map(function (o) { return h.map(function (k) { return o[k] === undefined ? '' : o[k]; }); }));
+}
+/** Teks bebas dari pengguna: tanpa karakter kontrol, tidak diawali tanda rumus Sheets. */
+function bersihTeks(t, max) {
+  return String(t || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[=+\-@]+/, '').trim().slice(0, max || 80);
+}
+function aturanHadiah(k) {
+  const a = String(k.hadiahMpi || '').split(':');
+  return { kat: KATEGORI.indexOf(a[0]) >= 0 || a[0] === 'acak' ? a[0] : 'acak', tingkat: TINGKAT.indexOf(a[1]) >= 0 ? a[1] : 'P' };
+}
+function buatBox(siswa, kat, tingkat, alasan, sumber) {
+  if (kat === 'acak') kat = KATEGORI[Math.floor(Math.random() * KATEGORI.length)];
+  return { id: 'b' + acak(12), siswa: siswa, kat: kat, tingkat: tingkat, alasan: bersihTeks(alasan, 80), sumber: sumber, dibuat: Date.now(), dibuka: '', item: '' };
+}
+/** Semua item satu kategori & tingkat, bentuk "k-p-01:0" (huruf kategori, tingkat, nomor bentuk, varian warna). */
+function daftarItem(kat, t) {
+  const n = (ITEM_JUMLAH[kat] || {})[t] || 0, out = [];
+  for (let i = 1; i <= n; i++) for (let v = 0; v < ITEM_VARIAN; v++) out.push(kat.charAt(0) + '-' + t.toLowerCase() + '-' + (i < 10 ? '0' : '') + i + ':' + v);
+  return out;
+}
+function bacaPakai(s) {
+  try { const p = JSON.parse(s.pakai || 'null'); if (p) return { kostum: p.kostum || null, aksesoris: p.aksesoris || [], pet: p.pet || null }; } catch (e) {}
+  return { kostum: null, aksesoris: [], pet: null };
 }
 
 function aktif(s) { return s.aktif === true || String(s.aktif).toUpperCase() === 'TRUE'; }

@@ -179,7 +179,7 @@ function pasang(D){
  $('next').onclick=()=>{if(cur===scr.length-2){if(window.DARI_PUSAT){go(cur+1);simpanPusat();return;}openBox();return;}if(cur===scr.length-1){MPI_KEMBALI();return;}go(cur+1);};
  function simpanPusat(){const el=$('simpanStatus'),id=new URLSearchParams(location.search).get('id');if(!el)return;el.textContent='Menyimpan kemajuan…';
   if(!window.API){el.textContent='Kemajuan tidak tersimpan (server belum terhubung).';return;}
-  API.panggil('mpiSelesai',{mpi:id}).then(()=>{el.textContent='Kemajuan tersimpan di akunmu.';}).catch(e=>{el.innerHTML='';el.append(e.message+' ');const b=document.createElement('button');b.className='chip';b.textContent='Coba lagi';b.onclick=simpanPusat;el.append(b);});}
+  API.panggil('mpiSelesai',{mpi:id}).then(r=>{const K={kostum:'Kostum',aksesoris:'Aksesoris',pet:'Pet'},T={P:'Perunggu',S:'Perak',E:'Emas'};el.textContent='Kemajuan tersimpan di akunmu.'+(r&&r.box?' Kamu dapat misteri box '+K[r.box.kat]+' '+T[r.box.tingkat]+'! Buka di menu Koleksi.':'');}).catch(e=>{el.innerHTML='';el.append(e.message+' ');const b=document.createElement('button');b.className='chip';b.textContent='Coba lagi';b.onclick=simpanPusat;el.append(b);});}
  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')go(cur-1);});
  $('tayang').onclick=e=>{const on=document.body.classList.toggle('tayang');e.currentTarget.setAttribute('aria-pressed',on);toast(on?'Mode tayang: tampilkan dari HP guru ke proyektor':'Kembali ke tampilan siswa');};
  // misteri box

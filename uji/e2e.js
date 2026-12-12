@@ -27,6 +27,12 @@ await p.click('#simpanT');await p.waitForSelector('[data-id]');L('X PPLG: Budi d
 await p.goto(B+'/#g-kelas?id=x-kep&tab=mpi');await p.waitForSelector('.saklar');
 await p.click('[data-mpi="kka-x/p01"]');await p.waitForTimeout(300);await p.click('[data-mpi="kka-x/p02"]');await p.waitForTimeout(300);await shot('07-guru-mpi');
 await p.goto(B+'/#g-kelas?id=x-pplg&tab=mpi');await p.waitForSelector('.saklar');await p.click('[data-mpi="pplg-x-pbo/p01"]');await p.waitForTimeout(300);L('buka MPI');
+// hadiah: atur box MPI dan kirim box ke satu kelas
+await p.goto(B+'/#g-kelas?id=x-kep&tab=mpi');await p.waitForSelector('#hK');await p.selectOption('#hK','pet');await p.waitForTimeout(300);await p.selectOption('#hT','S');await p.waitForTimeout(400);L('atur box MPI: '+await p.textContent('#toast'));
+await p.click('.nav a[href="#g-hadiah"]');await p.waitForSelector('#cKat');await p.click('[data-kelas="x-kep"]');await p.waitForSelector('#semua');
+await p.click('[data-kat=aksesoris]');await p.click('[data-tk=E]');await p.click('#semua');L('tombol kirim: '+await p.textContent('#kirim'));
+await p.click('#kirim');await p.waitForTimeout(300);L('tanpa alasan → '+await p.textContent('#toast'));
+await p.click('[data-alasan="Aktif di kelas"]');await shot('07b-guru-hadiah');await p.click('#kirim');await p.waitForSelector('.baris svg.box');L('kirim box: '+await p.textContent('#toast'));await shot('07c-guru-hadiah-riwayat');
 // keluar guru
 await p.goto(B+'/#g-akun');await p.click('#klr');await p.waitForSelector('#f');L('guru keluar');
 // siswa pertama kali
@@ -47,6 +53,15 @@ await p.waitForFunction(()=>/tersimpan/.test((document.getElementById('simpanSta
 L('status MPI: '+await p.textContent('#simpanStatus'));await shot('13-mpi-selesai');
 await p.click('#next');await p.waitForSelector('#daftar .baris');await shot('14-belajar-setelah');
 L('pill p01: '+await p.textContent('a.baris[href*="kka-x%2Fp01"] .pil'));
+// koleksi: buka box, pakai item
+await p.click('.nav a[href="#beranda"]');await p.waitForSelector('#heroBox .lencana');L('beranda: '+await p.textContent('#heroBox'));
+await p.click('#heroBox');await p.waitForSelector('.boxk2');L('box: '+(await p.$$eval('.boxk2 b',a=>a.map(x=>x.textContent))).join(' | '));await shot('16-koleksi');
+await p.click('[data-buka] >> nth=0');await p.waitForSelector('.modal .item');await shot('17-box-terbuka');L('isi box 1: '+await p.textContent('#mT'));
+await p.click('.modal button >> nth=0');await p.waitForFunction(()=>/tersimpan/.test(document.getElementById('toast').textContent));L('pakai sekarang: '+await p.textContent('#toast'));
+await p.click('[data-buka] >> nth=0');await p.waitForSelector('.modal .item');L('isi box 2: '+await p.textContent('#mT'));await p.click('.modal button >> nth=1');
+await p.click('[data-tab=aksesoris]');await p.click('[data-item][aria-pressed=false] >> nth=0');await p.waitForSelector('#lk:not([hidden])');await shot('18-koleksi-pakai');await p.click('#simpan');await p.waitForSelector('#lk[hidden]',{state:'attached'});
+L('dipakai: '+(await p.$$eval('.itemk[aria-pressed=true] span:not(.on):not(.badge)',a=>a.map(x=>x.textContent).filter(Boolean))).join(' | '));
+await p.click('.nav a[href="#beranda"]');await p.waitForSelector('#heroPet:not([hidden]) svg');await shot('19-beranda-item');L('beranda dengan pet & item');
 // keluar & masuk lagi
 await p.click('.nav a[href="#akun"]');await p.waitForSelector('#klr');await shot('15-akun');await p.click('#klr');await p.waitForSelector('#nama');
 await p.fill('#nama','BUDI SANTOSO');await p.click('button[type=submit]');await p.waitForSelector('#s1');

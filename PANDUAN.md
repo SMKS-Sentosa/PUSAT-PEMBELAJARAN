@@ -20,7 +20,7 @@ Dua cara, pilih salah satu (keduanya bisa):
 3. Di **Log eksekusi** muncul:
    - `Google Sheet data dibuat: https://docs.google.com/…` (hanya untuk proyek langsung). Sheet ini ada di Google Drive Bapak/Ibu dengan nama **Pusat Pengajaran - Data**. **Jangan bagikan** ke siapa pun.
    - `KODE PASANG GURU: XXXXXXXX`. Catat kodenya (jangan dikirim ke chat).
-4. Di Sheet ada lembar: Kelas, Siswa, Sesi, Buka, Kemajuan.
+4. Di Sheet ada lembar: Kelas, Siswa, Sesi, Buka, Kemajuan, Box.
 
 ## 4. Terapkan sebagai aplikasi web
 - **Belum pernah diterapkan:** **Terapkan → Deployment baru** → roda gigi → **Aplikasi web** → **Jalankan sebagai: Saya**, **Yang memiliki akses: Siapa saja** → **Terapkan** → salin **URL aplikasi web** (berakhiran `/exec`).
@@ -43,7 +43,7 @@ URL disimpan di `config.js` (`API_URL`). Kirim URL ke Claude di chat, atau ubah 
 4. **Keluar**, lalu pilih **Siswa** → ketik nama siswa → buat sandi → pilih karakter → beranda → **Belajar** → buka MPI.
 
 ## Perawatan
-- **Setelah Kode.gs diubah:** Simpan → **Terapkan → Kelola deployment → Edit (pensil) → Versi: Versi baru → Terapkan**. URL tetap sama.
+- **Setelah Kode.gs diubah:** Simpan → **Terapkan → Kelola deployment → Edit (pensil) → Versi: Versi baru → Terapkan**. URL tetap sama. Lembar/kolom baru (mis. lembar **Box**) dibuat otomatis saat web pertama kali dipakai; tidak perlu menjalankan `pasang` lagi.
 - **Siswa lupa sandi:** di web guru, buka kelas → ⋯ di samping nama siswa → **Atur ulang sandi**. Siswa lalu masuk dan membuat sandi baru.
 - **Akun diambil teman** (karena login pertama tanpa kode): lakukan **Atur ulang** untuk siswa itu, lalu minta siswa yang benar segera masuk.
 - **Guru lupa sandi:** di Apps Script jalankan fungsi **`lupaSandiGuru`**. Kode baru muncul di Log, lalu buat sandi lagi lewat "Pertama kali".

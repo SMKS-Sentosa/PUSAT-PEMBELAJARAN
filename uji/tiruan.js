@@ -55,7 +55,7 @@ vm.createContext(g);
 vm.runInContext(fs.readFileSync(path.join(AKAR, 'apps-script/Kode.gs'), 'utf8') + '\n;globalThis.__api={pasang,doPost,lupaSandiGuru,SHEETS:null};', g);
 g.__api.pasang();
 vm.runInContext('_buku = null;', g); // permintaan berikutnya membuka Sheet lewat SHEET_ID (openById)
-if (Object.keys(SHEETS).join() !== 'Kelas,Siswa,Sesi,Buka,Kemajuan') throw new Error('Lembar salah: ' + Object.keys(SHEETS));
+if (Object.keys(SHEETS).join() !== 'Kelas,Siswa,Sesi,Buka,Kemajuan,Box') throw new Error('Lembar salah: ' + Object.keys(SHEETS));
 global.TIRUAN = { SHEETS, PROPS, CACHE, api: g.__api };
 
 /* ---- server web ---- */
