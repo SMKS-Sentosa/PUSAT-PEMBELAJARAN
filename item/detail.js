@@ -178,7 +178,7 @@ HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit
  const kaki=[74,104].map(x=>`<rect x="${x}" y="200" width="22" height="34" rx="8" fill="${KG}"/>`).join('');
  return `${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="60" ry="8" fill="#000" opacity=".16" filter="${k.blur(4)}"/><ellipse cx="100" cy="245" rx="40" ry="3.6" fill="#000" opacity=".22" filter="${k.blur(1.5)}"/>
  ${kaki}${L.kaki}${L.sepatu}
- ${L.badan}${lenganChibi(k,[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
+ ${lenganChibi(k,[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}${L.badan}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
 
 /* ---------- rambut Belah Samping v2: jumput rambut menyatu dengan bentuk ---------- */
 function qpt(a,c,b,t){const u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}
