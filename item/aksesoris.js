@@ -69,4 +69,8 @@ ITEM.tambah('aksesoris',[
 {n:'Topi Toga Emas',topi:1,t:'E',tag:'XII musiman',c:['#e11d48'],f:(k,c)=>({kepala:`<path d="M64 64 Q100 76 136 64 L136 80 Q100 92 64 80 Z" fill="${k.emas()}"/><path d="M38 52 L100 34 L162 52 L100 70 Z" fill="${k.emas()}"/><path d="M38 52 L100 70 L162 52" stroke="#a46a0f" fill="none"/><circle cx="100" cy="52" r="3.4" fill="${k.r(c[0])}"/><g class="fx-goyang" style="transform-origin:0 0"><path d="M100 52 Q130 50 146 58 V82" stroke="${c[0]}" stroke-width="2.4" fill="none"/><path d="M142 80 H150 L152 96 H140 Z" fill="${k.f(c[0])}"/></g>`})},
 {n:'Papan Selancar Emas',t:'E',tag:'X',c:['#e11d48'],f:(k,c)=>({belakang:`<g transform="rotate(14 150 150)"><ellipse cx="150" cy="150" rx="20" ry="92" fill="${k.emas()}"/><path d="M150 58 V242" stroke="${c[0]}" stroke-width="7"/><path d="M138 120 Q150 110 162 120 M138 180 Q150 170 162 180" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/></g>`})}
 ]);
+/* ===== VERSI HD (tahap 2) — lihat catatan di kostum.js ===== */
+const HD=(n,fn)=>{const it=ITEM.DATA.aksesoris.find(x=>x.n===n);if(it)it.hd=fn;};
+/* earphone bukan benda di tangan: pindah ke lapisan depan agar tidak ikut digeser bersama tangan */
+HD('Earphone',(k,c)=>({depan:ITEM.DATA.aksesoris.find(x=>x.n==='Earphone').f(k,c).tangan}));
 })();

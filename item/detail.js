@@ -172,6 +172,16 @@ const TANGAN='M46.4 192 Q48.4 201 58.4 197.2 Q61.8 200.6 61.1 204 Q60.4 209.4 53
 /* lengan jatuh lurus dari bahu: tangan tepat di bawah bahu (permintaan guru) */
 const BAHU=[[68,158,-12,-5],[132,158,12,5]],SKALA_LENGAN=.88;
 const lenganChibi=(k,isi)=>BAHU.map(([x,y,r,dx],m)=>`<g clip-path="${clip(k,[m?'M100 0 H260 V300 H100 Z':'M-60 0 H100 V300 H-60 Z'])}"><g transform="translate(${x+dx} ${y}) rotate(${r}) scale(${SKALA_LENGAN}) translate(${-x} ${-y})">${isi}</g></g>`).join('');
+/* item berlapis `tangan` (dipegang/di pergelangan) digambar untuk tangan lama (52,198)/(148,198):
+   digeser per sisi mengikuti posisi tangan baru (lengan jatuh lurus) */
+const GESER_TANGAN=[5,-3];
+/* tangan menggenggam (pengganti bulatan kulit pada benda yang dipegang) */
+const genggam=(k,x,y,r,kulit)=>{const m=x<100?1:-1,KG=kulitG(k,kulit),bay=terang(kulit,-.22),X=v=>x+m*v;
+ return `<ellipse cx="${x}" cy="${y+1.2}" rx="${r*1.05}" ry="${r*.98}" fill="#000" opacity=".16" filter="${k.blur(1)}"/><ellipse cx="${x}" cy="${y}" rx="${r*1.05}" ry="${r*.95}" fill="${KG}"/>
+ <g clip-path="${clip(k,[elD(x,y,r*1.05,r*.95)])}">${[-.45,0,.45].map(o=>`<path d="${runcing(X(r*o*.95)+0,y+r*.95,X(r*o)+.3,y+r*.35,X(r*o*1.05),y-r*.05,1.4)}" fill="${bay}" opacity=".32"/>`).join('')}<ellipse cx="${x}" cy="${y-r*.85}" rx="${r*1.1}" ry="${r*.35}" fill="${bay}" opacity=".16" filter="${k.blur(1)}"/></g>
+ <path d="M${X(-r*.95)} ${y-r*.2} Q${X(-r*.3)} ${y-r*.75} ${X(r*.55)} ${y-r*.45} Q${X(r*.75)} ${y-r*.2} ${X(r*.45)} ${y+r*.05} Q${X(-r*.2)} ${y-r*.1} ${X(-r*.95)} ${y+r*.25} Z" fill="${KG}"/><path d="M${X(-r*.9)} ${y+r*.22} Q${X(-r*.2)} ${y-r*.08} ${X(r*.45)} ${y+r*.05}" stroke="${bay}" stroke-width="1.1" fill="none" opacity=".6"/>
+ <ellipse cx="${X(-r*.35)}" cy="${y-r*.45}" rx="${r*.35}" ry="${r*.18}" fill="#fff" opacity=".3" filter="${k.blur(.5)}"/>`;};
+const ikutTangan=(k,t,kulit)=>{if(!t)return '';const KG=kulitG(k,kulit);t=t.split(`fill="${KG}"/>`).map((b,i,a)=>{if(i===a.length-1)return b;const m=b.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" $/);return m?b.slice(0,m.index)+genggam(k,+m[1],+m[2],+m[3],kulit):b+`fill="${KG}"/>`;}).join('');return t?[0,1].map(m=>`<g clip-path="${clip(k,[m?'M100 -60 H300 V320 H100 Z':'M-100 -60 H100 V320 H-100 Z'])}"><g transform="translate(${m?-GESER_TANGAN[0]:GESER_TANGAN[0]} ${GESER_TANGAN[1]})">${t}</g></g>`).join(''):'';};
 HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit,-.22),manset=L.lengan.includes('<!--manset-->');
  const tangan=[0,1].map(m=>{const f=p=>m?cermin(p):p,X=x=>m?200-x:x;return `<g transform="translate(${X(52.8)} 202) scale(1.15) translate(${-X(52.8)} -202)"><path d="${f(TANGAN)}" fill="${KG}"/><path d="${f(JEMPOL)}" fill="${KG}"/>
   <path d="${f('M58.8 201.6 Q60.1 204.4 59.3 206.6')}" stroke="${bay}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".6"/>
@@ -180,7 +190,7 @@ HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit
  const kaki=[74,104].map(x=>`<rect x="${x}" y="200" width="22" height="34" rx="8" fill="${KG}"/>`).join('');
  return `${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="60" ry="8" fill="#000" opacity=".16" filter="${k.blur(4)}"/><ellipse cx="100" cy="245" rx="40" ry="3.6" fill="#000" opacity=".22" filter="${k.blur(1.5)}"/>
  ${kaki}${L.kaki}${L.sepatu}
- ${lenganChibi(k,[LENGAN_HD,cermin(LENGAN_HD)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}${L.badan}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
+ ${lenganChibi(k,[LENGAN_HD,cermin(LENGAN_HD)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}${L.badan}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${ikutTangan(k,L.tangan,kulit)}${L.depan}`;};
 
 /* ---------- rambut Belah Samping v2: jumput rambut menyatu dengan bentuk ---------- */
 function qpt(a,c,b,t){const u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}
@@ -383,6 +393,79 @@ cari('pet','Kucing Kampung').hd=(k,c)=>{const C=c[0],dk=terang(C,-.24),krem='#ff
  ${mataPet(k,60,53,10.5,5,'#8bc34a')}
  ${[44,76].map(x=>`<ellipse cx="${x}" cy="61.5" rx="5.6" ry="3.2" fill="${ru(k,[[0,'#ff8fa3',.55],[1,'#ff8fa3',0]],x,61.5,5.6)}"/>`).join('')}
  ${hidung}${mulut}${kumis}`;};
+
+/* ===================================================================
+   TAHAP 2: KIT HD — dipasang ke kit k saat avatar({hd:1}).
+   Semua item yang memakai k.badan / k.lengan / k.celana / k.kerah / dst. otomatis ikut gaya HD;
+   item boleh punya .hd sendiri (kostum.js, aksesoris.js) yang memakai alat k.hd.
+   =================================================================== */
+const LENGAN_LB_HD='M77.2 153 Q67.7 159 59.08 164.76 Q42.6 175.8 37 199 Q47 208 63 201 Q64 188 72 180 Z';
+const warnaDari=w=>String(w).startsWith('url')||String(w)[0]!=='#'?'#9aa3ae':w;
+const isiDari=(k,w,g)=>String(w).startsWith('url')?w:g(k,w);
+const tanpaZ=d=>d.replace(/\s*Z\s*$/,'');
+/* tempelan bertepi: bayangan jatuh + bahan + jahitan di dalam tepi (gaya stiker) */
+const tempel=(k,d,fill,st,o={})=>`<path d="${d}" fill="#000" opacity="${o.bo||.16}" transform="translate(${o.bx||0} ${o.by==null?2:o.by})" filter="${k.blur(o.bb||1.2)}"/><path d="${d}" fill="${fill}"/>${st?`<g clip-path="${clip(k,[d])}">${jahit(tanpaZ(d),st,o.jo||.5)}</g>`:''}`;
+const stc=c=>gelap(c)?terang(c,.35):terang(c,-.3);
+function lipatBentuk(k,d,c,bentuk){const yb=bentuk==='gaun'?236:bentuk==='jubah'?233:208,t=gelap(c)?.24:.16,K=(...a)=>kerut(k,...a,c),cm=([x1,y1,cx,cy,x2,y2,w])=>[200-x1,y1,200-cx,cy,200-x2,y2,w];
+ const L=[[64.5,164,71,170,80,176,2.6],[63.5,175,68.5,181,73.5,190,2.1]].concat(bentuk==='torso'?[[61,196,68,195.5,77,199.5,2.2]]:[[59,206,66,212,70,222,2.2]]);
+ return `<g clip-path="${clip(k,[d])}">${L.map(a=>K(...a)+K(...cm(a))).join('')}
+ <ellipse cx="100" cy="156" rx="34" ry="9" fill="#000" opacity="${t}" filter="${k.blur(3)}"/>
+ <rect x="40" y="${yb-8}" width="120" height="8" fill="#000" opacity=".1"/>${jahit(`M40 ${yb-5.5} H160`,stc(c),.45)}</g>`;}
+function lenganUmum(k,w,j,o={}){const c=warnaDari(w),d=j==='pendek'?LENGAN_PD_HD:j==='lebar'?LENGAN_LB_HD:LENGAN_HD,st=stc(c);let s='';
+ for(const [p,m] of [[d,0],[cermin(d),1]]){const f=x=>m?cermin(x):x,K=(x1,y1,cx,cy,x2,y2,w2)=>m?kerut(k,200-x1,y1,200-cx,cy,200-x2,y2,w2,c):kerut(k,x1,y1,cx,cy,x2,y2,w2,c);
+  s+=`<path d="${p}" fill="${isiDari(k,w,kain)}"/>${o.pola?`<path d="${p}" fill="${k.pola(...o.pola)}" opacity=".9"/>`:''}<path d="${p}" fill="${k.cyl()}" opacity=".7"/>`;
+  s+=`<g clip-path="${clip(k,[p])}">`+(j==='pendek'?K(64.5,183,60,181.5,54.5,179.5,2)+jahit(f('M48.5 179.5 Q55 185.5 62.5 183.5'),st,.45):
+   j==='lebar'?K(62,194,55,192,46,190,2.3)+K(64,184,58,181,51,179,1.9)+K(68,174,62,171,57,169,1.8)+jahit(f('M38.5 196 Q47 204 62.5 198'),st,.45):
+   K(61,188,56.5,187,51.5,185.6,2.1)+K(62.4,183.6,58,182,53,180.2,1.7)+K(68,176,63,172.5,57.5,170.5,1.8)+jahit(f('M47 188 Q51 195 59 193'),st,.45))+`</g>`;}
+ if(o.manset){const m=j==='pendek'?['M47 181 Q54 188 62 186 L63 182 Q55 184 48 177 Z']:j==='lebar'?['M37 197 Q47 206 63 200 L63 195 Q48 201 39 192 Z']:['M46 190 Q48 200 58 197 L60 192 Q52 194 47 186 Z'];
+  s+=m.concat(m.map(cermin)).map(p=>`<path d="${p}" fill="${isiDari(k,o.manset,bahan)}"/><path d="${p}" fill="${k.cyl()}" opacity=".5"/><g clip-path="${clip(k,[p])}">${jahit(tanpaZ(p),stc(warnaDari(o.manset)),.45,.7)}</g>`).join('');}
+ if(o.lis)s+=[`M56 168 Q46 178 46 190`,cermin(`M56 168 Q46 178 46 190`)].map(p=>`<path d="${p}" stroke="${o.lis}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="${p}" stroke="#000" stroke-width="1" fill="none" opacity=".15" transform="translate(1 .6)"/>`).join('');
+ return s+(j==='pendek'?'':'<!--manset-->');}
+function celanaUmum(k,w,j='panjang',o={}){const c=warnaDari(w),jin=c==='#5577aa'||o.jin,st=o.st||(jin?'#e2a75c':terang(c,.22));
+ if(j==='lebar')return [72,102].map(x=>{const d=`M${x} 200 H${x+26} L${x+27} 233 H${x-1} Z`;return `<path d="${d}" fill="${isiDari(k,w,bahan)}"/>${o.pola?`<path d="${d}" fill="${k.pola(...o.pola)}"/>`:''}<g clip-path="${clip(k,[d])}">${lipatan(k,`M${x+6} 212 Q${x+12} 216 ${x+19} 212`,c)}${lipatan(k,`M${x+4} 220 Q${x+12} 225 ${x+22} 219`,c)}<rect x="${x-2}" y="228" width="30" height="5" fill="#000" opacity=".12"/>${jahit(`M${x-2} 229.6 H${x+28}`,st,.6)}${jahit(`M${x<100?x+24:x+2} 201 L${x<100?x+25:x+1} 232`,st,.55)}</g><path d="${d}" fill="${k.cyl()}"/>`;}).join('');
+ const pendek=j==='pendek',h=pendek?17:34;
+ return [74,104].map(x=>{const m=x<100,rr=`M${x+8} 200 H${x+14} Q${x+22} 200 ${x+22} 208 V${200+h-3} Q${x+22} ${200+h} ${x+19} ${200+h} H${x+3} Q${x} ${200+h} ${x} ${200+h-3} V208 Q${x} 200 ${x+8} 200 Z`;
+  return `<path d="${rr}" fill="${isiDari(k,w,bahan)}"/>${o.pola?`<path d="${rr}" fill="${k.pola(...o.pola)}"/>`:''}<g clip-path="${clip(k,[rr])}">
+   ${jin?`<rect x="${x}" y="200" width="22" height="${h}" fill="${lg(k,[[0,'#fff',0],[.5,'#fff',.16],[1,'#fff',0]],0,0,1,0)}"/>`:''}
+   ${pendek?'':lipatan(k,`M${x+6} 214 Q${x+10} 217 ${x+15} 214`,c)+lipatan(k,`M${x+5} 219 Q${x+11} 222 ${x+17} 218.5`,c)}
+   ${jahit(`M${m?x+20.5:x+1.5} 201 V${200+h-1}`,st,.65)}
+   <rect x="${x-1}" y="${200+h-(pendek?4:5.5)}" width="24" height="${pendek?4:5.5}" fill="${terang(c,.08)}"/>${jahit(`M${x} ${200+h-(pendek?2:2.8)} H${x+22}`,st,.65)}
+   <path d="M${x} ${200+h-(pendek?4:5.5)} H${x+22}" stroke="#000" stroke-width="1" opacity=".2"/>
+  </g><path d="${rr}" fill="${k.cyl()}"/>`;}).join('');}
+function botHD(k,w){const c=warnaDari(w);return [84,116].map(x=>{const b=`M${x-12} 222 Q${x-12} 216 ${x-6} 216 H${x+6} Q${x+12} 216 ${x+12} 222 V236 Q${x+17} 236 ${x+16} 241 Q${x} 246 ${x-16} 241 Q${x-17} 236 ${x-12} 236 Z`;
+ return `<ellipse cx="${x}" cy="243" rx="17" ry="5" fill="${terang(c,-.35)}"/><path d="${b}" fill="${isiDari(k,w,bahan)}"/><g clip-path="${clip(k,[b])}"><rect x="${x-18}" y="216" width="36" height="5" fill="${terang(c,-.12)}"/>${jahit(`M${x-12} 219.5 H${x+12}`,stc(c),.5)}<path d="M${x-17} 239 Q${x} 243 ${x+17} 239" stroke="#000" stroke-width="2.4" fill="none" opacity=".2"/><path d="M${x+9} 218 V236" stroke="#000" stroke-width="4" opacity=".1"/></g><ellipse cx="${x-5}" cy="226" rx="3" ry="6" fill="#fff" opacity=".25"/>`;}).join('');}
+const kancingHD=(k,c,ys=[176,190],x=100,r=2.6)=>ys.map(y=>`<circle cx="${x}" cy="${y+.7}" r="${r}" fill="#000" opacity=".18" filter="${k.blur(.5)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${String(c).startsWith('url')?c:rg(k,[[0,terang(c,.25)],[.6,c],[1,terang(c,-.2)]],.35,.3,.8)}"/><circle cx="${x-r*.28}" cy="${y}" r="${r*.18}" fill="#000" opacity=".35"/><circle cx="${x+r*.28}" cy="${y}" r="${r*.18}" fill="#000" opacity=".35"/><path d="M${x-r*.6} ${y-r*.5} q${r*.5} ${-r*.4} ${r} 0" stroke="#fff" stroke-width=".6" fill="none" opacity=".6"/>`).join('');
+const sakuHD=(k,w,x,y,wd=16,h=12)=>{const c=warnaDari(w),d=`M${x} ${y} h${wd} v${h-2.5} q0 2.5 -2.5 2.5 h${-(wd-5)} q-2.5 0 -2.5 -2.5 Z`;
+ return tempel(k,d,isiDari(k,w,bahan),null,{by:1,bo:.12,bb:.8})+`<path d="M${x} ${y+.6} h${wd}" stroke="#000" stroke-width="1.2" opacity=".2"/><path d="M${x} ${y+3.4} h${wd}" stroke="#000" stroke-opacity=".15" stroke-width="1"/>${jahit(`M${x+1.6} ${y+4.6} V${y+h-1.8} H${x+wd-1.6} V${y+4.6}`,stc(c),.55,.75)}<path d="M${x+1} ${y+1.6} h${wd-2}" stroke="#fff" stroke-width=".8" opacity=".3"/>`;};
+const kerahHD=(k,j,c,c2)=>{const cc=warnaDari(c),F=isiDari(k,c,bahan),st=stc(cc);switch(j){
+ case 'bulat':return `<path d="M77 150 Q100 171 123 150" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" opacity=".14" transform="translate(0 1.6)" filter="${k.blur(1)}"/><path d="M77 150 Q100 171 123 150" stroke="${F}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M77 150 Q100 171 123 150" stroke="#000" stroke-width="6.5" fill="none" stroke-dasharray="1 1.6" opacity=".12"/>${jahit('M79.5 154.5 Q100 172 120.5 154.5',terang(cc,-.25),.5)}`;
+ case 'v':{const d='M84 151 L100 175 L116 151 Z';return tempel(k,d,F,null,{by:1.4})+`<path d="M84 151 L100 175 L116 151" stroke="${c2||terang(cc,-.15)}" stroke-width="3" fill="none" stroke-linejoin="round"/>${jahit('M86.6 151.4 L100 171.2 L113.4 151.4',st,.5,.7)}`;}
+ case 'kemeja':return [`M84 150 L100 166 L80 174 Q76 162 84 150 Z`,`M116 150 L100 166 L120 174 Q124 162 116 150 Z`].map(p=>tempel(k,p,F,st,{by:2.5})).join('');
+ case 'tinggi':{const d='M78 148 Q100 158 122 148 L123 165 Q100 174 77 165 Z';return tempel(k,d,F,null,{by:2})+`<g clip-path="${clip(k,[d])}">${[80,84,88,92,96,100,104,108,112,116,120].map(x=>`<path d="M${x} 146 Q${x+(x-100)*.02} 160 ${x} 176" stroke="#000" stroke-width="1.1" opacity=".1"/>`).join('')}<path d="M77 150 Q100 160 123 150" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/></g><path d="M78 160 Q100 168 122 160" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>`;}
+ case 'pelaut':{const d='M74 152 L100 190 L126 152 L118 150 L100 176 L82 150 Z';return tempel(k,d,F,null,{by:2})+`<path d="M79 156 L100 186 L121 156" stroke="${c2||'#fff'}" stroke-width="2" fill="none"/>`;}
+ case 'jas':return `<path d="M84 151 L100 190 L116 151 Z" fill="${c2||'#fff'}"/>`+[`M86 151 L100 190 L91 171 L78 168 Q78 157 86 151 Z`,`M114 151 L100 190 L109 171 L122 168 Q122 157 114 151 Z`].map(p=>tempel(k,p,F,st,{by:2})).join('');
+ }return '';};
+const resletingHD=(k,c,y1=158,y2=207)=>`<path d="M100 ${y1} V${y2}" stroke="#000" stroke-width="4.4" opacity=".14"/><path d="M100 ${y1} V${y2}" stroke="${c}" stroke-width="2.6"/><path d="M100 ${y1} V${y2}" stroke="${terang(warnaDari(c),-.35)}" stroke-width="2.6" stroke-dasharray=".9 1.3"/><rect x="97.4" y="${y1+12}" width="5.2" height="8" rx="1.8" fill="${rg(k,[[0,'#ffffff'],[1,'#9aa3ae']],.35,.3,.8)}"/><rect x="98.8" y="${y1+18.5}" width="2.4" height="6" rx="1.2" fill="none" stroke="#9aa3ae" stroke-width="1"/>`;
+const rompiHD=(k,c,o={})=>[P.rompiL,cermin(P.rompiL)].map((p,m)=>`<path d="${p}" fill="#000" opacity=".18" transform="translate(${m?-2:2} .8)" filter="${k.blur(1.4)}"/><path d="${p}" fill="${isiDari(k,c,kain)}"/>${o.pola?`<path d="${p}" fill="${k.pola(...o.pola)}"/>`:''}<path d="${p}" fill="${k.cyl()}"/><g clip-path="${clip(k,[p])}">${jahit(tanpaZ(p),o.st||stc(warnaDari(c)),.55)}${m?kerut(k,105,200,108,192,108,184,2,warnaDari(c)):kerut(k,95,200,92,192,92,184,2,warnaDari(c))}</g>`).join('');
+const tudungHD=(k,c)=>{const cc=warnaDari(c);return `<path d="${P.hood}" fill="${isiDari(k,c,bahan)}"/><g clip-path="${clip(k,[P.hood])}"><path d="M68 150 Q100 132 132 150 Q100 168 68 150 Z" fill="${terang(cc,-.3)}" opacity=".55" filter="${k.blur(2)}"/>${jahit('M66 156 Q60 130 100 126 Q140 130 134 156',stc(cc),.45)}</g><path d="M70 156 Q100 166 130 156" stroke="#000" stroke-opacity=".15" stroke-width="3" fill="none"/>`;};
+HD.alat={tempel,jahit,lipat,lipatan,runcing,stc,tanpaZ,LENGAN:LENGAN_HD,LENGAN_PD:LENGAN_PD_HD,LENGAN_LB:LENGAN_LB_HD,TORSO};
+HD.kit=function(k){if(k._kitHD)return k;k._kitHD=1;const r0=k.r;
+ Object.assign(k,{
+  r:c=>c===k.kulit?kulitG(k,c):r0(c),
+  badan:(w,o={})=>{const bentuk=o.bentuk||'torso',d=o.d||P[bentuk],c=warnaDari(w);let s=`<path d="${d}" fill="${isiDari(k,w,kain)}"/>`;
+   if(o.pola)s+=`<path d="${d}" fill="${k.pola(...o.pola)}" opacity="${o.polaO||.9}"/>`;if(o.isi)s+=o.isi;return s+`<path d="${d}" fill="${k.cyl()}"/>`+lipatBentuk(k,d,c,o.d?'torso':bentuk);},
+  lengan:(w,j='panjang',o={})=>lenganUmum(k,w,j,o),
+  celana:(w,j,o)=>celanaUmum(k,w,j,o),
+  sepatu:(w,j)=>j==='bot'?botHD(k,w):HD.sepatu(k,warnaDari(w)),
+  kerah:(j,c,c2)=>kerahHD(k,j,c,c2),
+  kancing:(c,ys,x,r)=>kancingHD(k,c,ys,x,r),
+  saku:(c,x,y,w,h)=>sakuHD(k,c,x,y,w,h),
+  resleting:(c,y1,y2)=>resletingHD(k,c,y1,y2),
+  rompi:(c,o)=>rompiHD(k,c,o),
+  tudung:c=>tudungHD(k,c),
+  hd:{...HD.alat,kain:c=>kain(k,c),bahan:c=>bahan(k,c),lg:(s,...a)=>lg(k,s,...a),rg:(s,...a)=>rg(k,s,...a),lu:(s,...a)=>lu(k,s,...a),ru:(s,...a)=>ru(k,s,...a),clip:ds=>clip(k,ds),
+   kerut:(...a)=>kerut(k,...a),tempel:(d,f,st,o)=>tempel(k,d,f,st,o),lipatBentuk:(d,c,b)=>lipatBentuk(k,d,c,b)}
+ });return k;};
 
 I.HD=HD;
 })();

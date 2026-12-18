@@ -205,6 +205,7 @@ function avatar(o={}){
  const d=Object.assign({},DASAR0,o.dasar||{}),kulitHex=(KULIT_L[d.kulit]||KULIT_L[1])[1];
  const k=Kit(),L={};k.kulit=kulitHex;URUT.forEach(x=>L[x]='');let rambut=true,kepalaK='',adaSepatu=false,adaKaki=false,adaLengan=false,adaBadan=false;
  const H=o.hd&&G.ITEM&&G.ITEM.HD||null,fn=it=>(H&&it.hd)||it.f;
+ if(H&&H.kit)H.kit(k);
  const ks=o.kostum?BY[o.kostum[0]]:null;
  if(ks){const pal=varian(ks)[o.kostum[1]||0].pal;const out=fn(ks)(k,pal)||{};
   for(const x of URUT){if(x==='kepala')kepalaK=out[x]||'';else L[x]+=out[x]||'';}

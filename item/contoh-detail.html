@@ -52,10 +52,17 @@ h2{font-size:15px;margin:22px 4px 10px;color:#344054;letter-spacing:.01em}
 <header>
 <h1>Contoh detail avatar: lama dan baru</h1>
 <p>Kiri gambar yang sekarang dipakai, kanan versi detail. Ketuk bulatan warna untuk mencoba 3 varian. Gerak (kedip, kibas, kepak) tetap ringan.</p>
-<p class="rev"><b>Revisi 2:</b> Karakter 1 (rambut, lengan di belakang badan, jatuh lurus dengan tangan tepat di bawah bahu, mata gaya lama, tekstur baju seperti stiker) dan Kucing Kampung dibuat ulang agar bentuknya menyatu. Bagian lain masih versi pertama.</p>
+<p class="rev"><b>Tahap 2, kelompok 1 (baru):</b> 10 kostum Perunggu pertama versi detail + benda di tangan mengikuti posisi tangan baru. Karakter dasar dan contoh di bawahnya sudah disetujui (revisi 9).</p>
 </header>
 <main>
-<h2>Karakter dasar</h2>
+<h2>Tahap 2 · Kelompok 1: Kostum Perunggu 1–10</h2>
+<div class="grid" id="k1"></div>
+<h2>Benda di tangan (ikut posisi tangan baru, tangan menggenggam)</h2>
+<div class="grid" id="tg"></div>
+<div class="catatan"><b>Pembagian kelompok (usulan, 10 item per sesi)</b>
+<ol><li>Kostum Perunggu 1–10 ← <b>sekarang</b></li><li>Kostum Perunggu 11–20</li><li>Kostum Perak 1–10</li><li>Kostum Perak 11–20</li><li>Kostum Emas 1–10</li><li>Kostum Emas 11–20</li><li>Aksesoris Perunggu 1–10</li><li>Aksesoris Perunggu 11–20</li><li>Aksesoris Perak 1–10</li><li>Aksesoris Perak 11–20</li><li>Aksesoris Emas 1–10</li><li>Aksesoris Emas 11–20</li></ol>
+<p style="margin:8px 0 0">Bahan dasar HD (gradasi kain satu arah, lipatan, jahitan, kerah, kancing, saku, celana, sepatu bot) sudah otomatis dipakai semua 120 item; tiap kelompok menambah detail khusus per item.</p></div>
+<h2>Karakter dasar (disetujui)</h2>
 <div class="grid" id="karakter"></div>
 <h2>Ekspresi (versi baru)</h2>
 <div class="kartu"><div class="ekspresi" id="ekspresi"></div></div>
@@ -66,8 +73,9 @@ h2{font-size:15px;margin:22px 4px 10px;color:#344054;letter-spacing:.01em}
 <h2>Contoh pet</h2>
 <div class="grid" id="pet"></div>
 <div class="catatan"><b>Yang perlu diputuskan guru</b>
-<ol><li>Setuju dengan tingkat detail ini? (terlalu ramai / pas / masih kurang)</li>
-<li>Bila setuju, detail diterapkan bertahap ke 540 item (kostum → aksesoris → pet), satu kelompok per sesi.</li></ol></div>
+<ol><li>Kelompok 1 (10 kostum) sudah pas? Bila ya, lanjut kelompok 2.</li>
+<li>Setuju dengan pembagian 12 kelompok di atas?</li>
+<li>Tangan menggenggam benda sudah cocok?</li></ol></div>
 </main>
 <script src="dasar.js"></script><script src="kostum.js"></script><script src="aksesoris.js"></script><script src="pet.js"></script><script src="detail.js"></script>
 <script>
@@ -95,6 +103,10 @@ function kartu(it,v,dasar,cat){return `<div class="judul">${it.n}<span class="ba
 function pasang(wadah,list,kat){wadah.innerHTML='';list.forEach(x=>{const it=cari(x.kat||kat,x.n),el=document.createElement('div');el.className='kartu';let v=0;
  const gambar=()=>{el.innerHTML=kartu(it,v,x.dasar,x.cat);el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{v=+b.dataset.i;gambar();});};gambar();wadah.appendChild(el);});}
 pasang($('item'),ITEMS);pasang($('pet'),PETS,'pet');
+const CAT1={'Kaos Polos':'Kain bergradasi satu arah, lipatan di ketiak, jahitan keliman.','Kaos Garis':'Garis melengkung mengikuti badan, bukan pola datar.','Kemeja Kotak-kotak':'Plaket berjahit, saku dada bertutup, kancing berlubang.','Hoodie Polos':'Saku kanguru berjahit, tali dengan ujung logam, karet bawah, tudung berlubang.','Sweater Rajut':'Motif kepang di tengah, karet bawah bergaris, kerah tinggi berusuk.','Seragam Olahraga':'Lis putih di sisi, lambang dada, celana berlis.','Kemeja Batik':'Plaket berjahit, kancing berlubang.','Kemeja Pantai Daun':'Plaket berjahit, celana pendek berjahit.','Jaket Denim':'Jahitan oranye khas denim, saku bertutup, kancing tembaga.','Rompi Kain':'Tepi berjahit, saku lis, lipatan kain.'};
+const D1={kulit:3,rambut:1,warnaRambut:0,ekspresi:0,baju:3,warnaBaju:5,bawah:0},D2={kulit:1,rambut:8,warnaRambut:2,ekspresi:1,baju:0,warnaBaju:0,bawah:5};
+pasang($('k1'),ITEM.DATA.kostum.slice(0,10).map((it,i)=>({kat:'kostum',n:it.n,dasar:i%2?D2:D1,cat:CAT1[it.n]||''})));
+pasang($('tg'),[['Jam Tangan','Jam pindah ke pergelangan tangan yang baru.'],['Payung Kecil','Gagang digenggam: jari dan jempol terlihat.'],['Papan Klip Termometer','Kedua tangan menggenggam.'],['Pedang Cahaya','Ikut bergeser bersama tangan.']].map(([n,cat])=>({kat:'aksesoris',n,dasar:D1,cat})));
 </script>
 </body>
 </html>
