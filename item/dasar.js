@@ -1,4 +1,4 @@
-/* Pustaka item avatar — bagian dasar.
+/* Pustaka item avatar — bagian dasar. Opsi {hd:1} memakai gambar detail dari detail.js (bila dimuat).
    Isi: alat warna, kit gambar (gradasi, pola, bahan), avatar bervolume, penyusun lapisan, pet, CSS gerak.
    Data item ada di kostum.js, aksesoris.js, pet.js (memanggil ITEM.tambah). */
 (function(G){
@@ -204,34 +204,35 @@ const URUT=['belakang','kaki','sepatu','lengan','badan','leher','kepala','wajah'
 function avatar(o={}){
  const d=Object.assign({},DASAR0,o.dasar||{}),kulitHex=(KULIT_L[d.kulit]||KULIT_L[1])[1];
  const k=Kit(),L={};k.kulit=kulitHex;URUT.forEach(x=>L[x]='');let rambut=true,kepalaK='',adaSepatu=false,adaKaki=false,adaLengan=false,adaBadan=false;
+ const H=o.hd&&G.ITEM&&G.ITEM.HD||null,fn=it=>(H&&it.hd)||it.f;
  const ks=o.kostum?BY[o.kostum[0]]:null;
- if(ks){const pal=varian(ks)[o.kostum[1]||0].pal;const out=ks.f(k,pal)||{};
+ if(ks){const pal=varian(ks)[o.kostum[1]||0].pal;const out=fn(ks)(k,pal)||{};
   for(const x of URUT){if(x==='kepala')kepalaK=out[x]||'';else L[x]+=out[x]||'';}
   if(out.rambut===false)rambut=false;adaSepatu=!!out.sepatu;adaKaki=!!out.kaki;adaLengan=!!out.lengan;adaBadan=!!out.badan;
   const bentuk=out.bentuk||'torso';
   if(ks.t==='S')L.badan+=`<g clip-path="${k.clip(P[bentuk])}"><rect class="fx-sheen" x="40" y="140" width="16" height="110" fill="#fff" opacity=".3"/></g>`;
   if(ks.t==='E'){L.belakang=k.aura(pal[0])+L.belakang;L.depan+=k.kilau(6);}}
  let aksKepala=false,aksTopi=false;
- for(const [id,v] of (o.aks||[])){const it=BY[id];if(!it)continue;const pal=varian(it)[v||0].pal;const out=it.f(k,pal)||{};
+ for(const [id,v] of (o.aks||[])){const it=BY[id];if(!it)continue;const pal=varian(it)[v||0].pal;const out=fn(it)(k,pal)||{};
   if(out.kepala)aksKepala=true;if(it.topi)aksTopi=true;if(out.rambut===false)rambut=false;if(out.sepatu)adaSepatu=true;
   for(const x of URUT){if(x==='sepatu'&&out.sepatu)L.sepatu=out.sepatu;else L[x]+=out[x]||'';}
   if(it.t==='E')L.depan+=k.kilau(4,'#fff3b0',[[30,40],[172,60],[24,200],[180,210]]);}
  if(!aksKepala)L.kepala=kepalaK+L.kepala;else if(o.aksDulu===false)L.kepala=kepalaK+L.kepala;
  const KULIT=k.r(kulitHex);
- const bj=bajuDasar(k,d);
+ const bj=H?H.baju(k,d):bajuDasar(k,d);
  if(!adaBadan)L.badan=bj.badan;
  if(!adaLengan)L.lengan=bj.lengan;
- if(!adaKaki)L.kaki=bawahDasar(k,d);
- if(!adaSepatu)L.sepatu=k.sepatu('#c7713c');
- const adaTopi=aksTopi||(!!kepalaK&&!aksKepala);const rb=rambut?rambutDasar(k,d,adaTopi):{belakang:'',depan:''};
- const wj=wajahDasar(k,d,kulitHex).split('@@');
- const kepala=`<circle cx="42" cy="112" r="11" fill="${KULIT}"/><circle cx="158" cy="112" r="11" fill="${KULIT}"/>
+ if(!adaKaki)L.kaki=H?H.bawah(k,d):bawahDasar(k,d);
+ if(!adaSepatu)L.sepatu=H?H.sepatu(k,'#c7713c'):k.sepatu('#c7713c');
+ const adaTopi=aksTopi||(!!kepalaK&&!aksKepala);const rb=rambut?(H?H.rambut(k,d,adaTopi):rambutDasar(k,d,adaTopi)):{belakang:'',depan:''};
+ const wj=(H?H.wajah(k,d,kulitHex):wajahDasar(k,d,kulitHex)).split('@@');
+ const kepala=H?H.kepala(k,kulitHex,wj,rb,d):`<circle cx="42" cy="112" r="11" fill="${KULIT}"/><circle cx="158" cy="112" r="11" fill="${KULIT}"/>
  <ellipse cx="100" cy="104" rx="60" ry="54" fill="${KULIT}"/>
  <path d="M50 96 Q100 70 150 96 Q150 120 100 112 Q50 120 50 96 Z" fill="#7a3d22" opacity=".2" filter="${k.blur(3)}"/>
  ${wj[0]}${wj[2]||''}
  <ellipse cx="100" cy="119" rx="3.5" ry="2.5" fill="${terang(kulitHex,-.16)}" opacity=".6"/>
  ${rb.depan}${wj[1]||''}`;
- const isi=`${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="58" ry="7" fill="#000" opacity=".2" filter="${k.blur(3)}"/>
+ const isi=H?H.susun(k,kulitHex,L,rb,kepala):`${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="58" ry="7" fill="#000" opacity=".2" filter="${k.blur(3)}"/>
  ${[74,104].map(x=>`<rect x="${x}" y="200" width="22" height="34" rx="8" fill="${KULIT}"/>`).join('')}${L.kaki}${L.sepatu}
  ${[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KULIT}"/>`).join('')}${L.lengan}
  <circle cx="52" cy="198" r="9" fill="${KULIT}"/><circle cx="148" cy="198" r="9" fill="${KULIT}"/>
@@ -241,7 +242,7 @@ function avatar(o={}){
 }
 
 /* ---------- pet ---------- */
-function pet(id,v=0,o={}){const it=BY[id];const k=Kit();const pal=varian(it)[v].pal;const body=it.f(k,pal)||'';
+function pet(id,v=0,o={}){const it=BY[id];const k=Kit();const pal=varian(it)[v].pal;const body=((o.hd&&G.ITEM.HD&&it.hd)||it.f)(k,pal)||'';
  let jejak='';if(it.t==='E')jejak=[0,1,2,3,4].map(i=>`<circle class="fx-jejak" style="animation-delay:-${i*.5}s" cx="${18+i*4}" cy="${70+i*5}" r="${3-i*.3}" fill="${terang(pal[0],.3)}"/>`).join('')+k.kilau(3,'#fff6c8',[[16,30],[104,22],[108,80]]);
  const gerak=o.diam?'':it.terbang?'fx-apung':'fx-lompat';
  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.label||it.n}"><defs>${k.defs.join('')}</defs>${jejak}<ellipse cx="60" cy="111" rx="${it.terbang?18:26}" ry="4.5" fill="#000" opacity=".18" filter="${k.blur(2)}"/><g class="${gerak}">${body}</g></svg>`;}
@@ -270,5 +271,5 @@ const CSS=`.av-bob{animation:avBob 3.2s ease-in-out infinite}@keyframes avBob{50
 @media (prefers-reduced-motion:reduce){[class*=fx-],.av-bob{animation:none!important}}`;
 function pasangCSS(){if(typeof document==='undefined'||document.getElementById('itemCSS'))return;const s=document.createElement('style');s.id='itemCSS';s.textContent=CSS;document.head.appendChild(s);}
 
-G.ITEM={DASAR:{KULIT:KULIT_L,WARNA_RAMBUT,WARNA_BAJU,RAMBUT:RAMBUT_L.map(r=>r.n),EKSPRESI:EKSPRESI_L,BAJU:BAJU_L,BAWAH:BAWAH_L.map(b=>b[0]),awal:DASAR0},DATA,BY,TINGKAT,tambah,varian,namaItem,avatar,pet,pasangCSS,Kit,util:{hsl,terang,putar,namaWarna,cermin,bintangD,kilauD}};
+G.ITEM={DASAR:{KULIT:KULIT_L,WARNA_RAMBUT,WARNA_BAJU,RAMBUT:RAMBUT_L.map(r=>r.n),EKSPRESI:EKSPRESI_L,BAJU:BAJU_L,BAWAH:BAWAH_L.map(b=>b[0]),awal:DASAR0},DATA,BY,TINGKAT,tambah,varian,namaItem,avatar,pet,pasangCSS,Kit,_dalam:{RAMBUT_L,BAWAH_L,P},util:{hsl,terang,putar,namaWarna,cermin,bintangD,kilauD}};
 })(typeof window!=='undefined'?window:globalThis);

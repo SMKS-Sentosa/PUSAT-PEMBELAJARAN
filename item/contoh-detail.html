@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh Detail Avatar — Lama vs Baru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--kartu:#fff;--teks:#1c2433;--redup:#667085;--garis:#e4e8ef;--biru:#2563eb;--P:#b87333;--S:#8a96a8;--E:#d4a017}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:22px 18px 8px;max-width:980px;margin:auto}
+h1{font-size:21px;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--redup);font-size:14px;line-height:1.5}
+main{max-width:980px;margin:auto;padding:6px 14px 40px}
+h2{font-size:15px;margin:22px 4px 10px;color:#344054;letter-spacing:.01em}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:12px 12px 14px}
+.judul{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-weight:700;font-size:14.5px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}
+.badge.P{background:var(--P)}.badge.S{background:var(--S)}.badge.E{background:var(--E)}
+.banding{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel{border-radius:12px;position:relative;overflow:hidden}
+.panel.lama{background:linear-gradient(180deg,#eef1f5,#e3e8ef)}
+.panel.baru{background:linear-gradient(180deg,#dcecff,#c6dcf7)}
+.panel span{position:absolute;top:7px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.85);color:#475467}
+.panel.baru span{color:var(--biru)}
+.panel svg{display:block;width:100%;height:auto}
+.panel.pet svg{padding:14px 10% 6px}
+.sw{display:flex;gap:8px;margin-top:10px;align-items:center;font-size:12.5px;color:var(--redup)}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--garis);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--biru)}
+.cat{font-size:12.5px;color:var(--redup);margin:8px 2px 0;line-height:1.45}
+.ekspresi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:760px){.ekspresi{grid-template-columns:repeat(8,1fr)}}
+.ekspresi div{background:linear-gradient(180deg,#dcecff,#c6dcf7);border-radius:10px;text-align:center;font-size:11px;color:#475467;padding-bottom:4px}
+.ekspresi svg{display:block;width:100%;height:auto}
+.rambut{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:760px){.rambut{grid-template-columns:repeat(6,1fr)}}
+.rambut div{background:linear-gradient(180deg,#eef4fb,#dde7f3);border-radius:10px;text-align:center;font-size:11px;color:#475467;padding-bottom:4px}
+.rambut svg{display:block;width:100%;height:auto}
+.catatan{background:#fff8e6;border:1px solid #f5dfa3;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:22px}
+.catatan b{display:block;margin-bottom:4px}
+.catatan ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Contoh detail avatar: lama dan baru</h1>
+<p>Kiri gambar yang sekarang dipakai, kanan versi detail. Ketuk bulatan warna untuk mencoba 3 varian. Gerak (kedip, kibas, kepak) tetap ringan.</p>
+</header>
+<main>
+<h2>Karakter dasar</h2>
+<div class="grid" id="karakter"></div>
+<h2>Ekspresi (versi baru)</h2>
+<div class="kartu"><div class="ekspresi" id="ekspresi"></div></div>
+<h2>Gaya rambut (versi baru, helai dibuat otomatis)</h2>
+<div class="kartu"><div class="rambut" id="rambut"></div></div>
+<h2>Contoh item</h2>
+<div class="grid" id="item"></div>
+<h2>Contoh pet</h2>
+<div class="grid" id="pet"></div>
+<div class="catatan"><b>Yang perlu diputuskan guru</b>
+<ol><li>Setuju dengan tingkat detail ini? (terlalu ramai / pas / masih kurang)</li>
+<li>Bila setuju, detail diterapkan bertahap ke 540 item (kostum → aksesoris → pet), satu kelompok per sesi.</li></ol></div>
+</main>
+<script src="dasar.js"></script><script src="kostum.js"></script><script src="aksesoris.js"></script><script src="pet.js"></script><script src="detail.js"></script>
+<script>
+ITEM.pasangCSS();
+const $=id=>document.getElementById(id);
+const KAR=[
+ {nama:'Karakter 1',dasar:{kulit:3,rambut:1,warnaRambut:0,ekspresi:0,baju:3,warnaBaju:5,bawah:0}},
+ {nama:'Karakter 2',dasar:{kulit:1,rambut:8,warnaRambut:2,ekspresi:1,baju:0,warnaBaju:0,bawah:5}}
+];
+const panel=(cls,label,isi)=>`<div class="panel ${cls}"><span>${label}</span>${isi}</div>`;
+$('karakter').innerHTML=KAR.map(k=>`<div class="kartu"><div class="judul">${k.nama}</div><div class="banding">${panel('lama','Lama',ITEM.avatar({dasar:k.dasar}))}${panel('baru','Baru',ITEM.avatar({dasar:k.dasar,hd:1}))}</div></div>`).join('');
+const VB_WAJAH='22 26 156 140';
+$('ekspresi').innerHTML=ITEM.DASAR.EKSPRESI.map((n,i)=>`<div>${ITEM.avatar({dasar:Object.assign({},KAR[0].dasar,{ekspresi:i}),hd:1,diam:1,vb:VB_WAJAH})}${n}</div>`).join('');
+$('rambut').innerHTML=ITEM.DASAR.RAMBUT.map((n,i)=>`<div>${ITEM.avatar({dasar:Object.assign({},KAR[1].dasar,{rambut:i,warnaRambut:i%8,ekspresi:0}),hd:1,diam:1,vb:'-6 4 212 196'})}${n}</div>`).join('');
+const ITEMS=[
+ {kat:'kostum',n:'Jas Lab',dasar:KAR[0].dasar,cat:'Lipatan, jahitan, kerah berlapis, saku, pena, kartu nama.'},
+ {kat:'aksesoris',n:'Syal',dasar:KAR[1].dasar,cat:'Tekstur rajut, dua lilitan, rumbai; ujung syal berayun.'},
+];
+const PETS=[{n:'Kucing Kampung',cat:'Bulu, belang, kumis, mata berkilau.'},{n:'Rubah',cat:'Ekor lebat berbulu, ujung telinga gelap.'},{n:'Naga Kecil',cat:'Sisik, sayap berurat, tanduk emas, mata menyala.'}];
+const cari=(kat,n)=>ITEM.DATA[kat].find(x=>x.n===n);
+const warna=(it,v)=>{const p=ITEM.varian(it)[v].pal;return p.find(c=>{const [h,s,l]=ITEM.util.hsl(c);return s>.18&&l<.93&&l>.08})||p[0];};
+function gbr(it,v,hd,dasar){if(it.kat==='pet')return ITEM.pet(it.id,v,{hd});if(it.kat==='kostum')return ITEM.avatar({dasar,kostum:[it.id,v],hd});return ITEM.avatar({dasar,aks:[[it.id,v]],hd});}
+function kartu(it,v,dasar,cat){return `<div class="judul">${it.n}<span class="badge ${it.t}">${ITEM.TINGKAT[it.t]}</span></div><div class="banding">${panel('lama'+(it.kat==='pet'?' pet':''),'Lama',gbr(it,v,0,dasar))}${panel('baru'+(it.kat==='pet'?' pet':''),'Baru',gbr(it,v,1,dasar))}</div>
+ <div class="sw">${[0,1,2].map(i=>`<button aria-label="${ITEM.varian(it)[i].w}" aria-pressed="${i===v}" data-i="${i}" style="background:${warna(it,i)}"></button>`).join('')}<span>${ITEM.namaItem(it,v)}</span></div><p class="cat">${cat}</p>`;}
+function pasang(wadah,list,kat){wadah.innerHTML='';list.forEach(x=>{const it=cari(x.kat||kat,x.n),el=document.createElement('div');el.className='kartu';let v=0;
+ const gambar=()=>{el.innerHTML=kartu(it,v,x.dasar,x.cat);el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{v=+b.dataset.i;gambar();});};gambar();wadah.appendChild(el);});}
+pasang($('item'),ITEMS);pasang($('pet'),PETS,'pet');
+</script>
+</body>
+</html>
