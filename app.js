@@ -69,25 +69,40 @@ function halMasuk(pesan) {
   $('#toast').classList.remove('on');
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const st = { mode: 'siswa', langkah: 'nama', nama: '', namaTampil: '' };
-  app.innerHTML = `<div class="masuk"><div class="kartu">
-    <div class="lambang">${ik('kelas')}</div>
-    <h1>Pusat Pengajaran</h1><p class="sub">${esc((window.KONFIG || {}).NAMA_SEKOLAH || 'SMKS Sentosa')}</p>
-    <div class="seg" role="group" aria-label="Masuk sebagai"><button type="button" data-m="siswa" aria-pressed="true">Siswa</button><button type="button" data-m="guru" aria-pressed="false">Guru</button></div>
+  const KF = window.KONFIG || {};
+  app.innerHTML = `<div class="masuk"><div class="amb" aria-hidden="true"><i class="orb a"></i><i class="orb b"></i><i class="gr a"></i><i class="gr b"></i><i class="gr c"></i><i class="tt a"></i><i class="tt b"></i><i class="tt c"></i><i class="tt d"></i></div>
+    <div class="kartu">
+    <img class="logo" src="aset/logo-sentosa.png" alt="Logo ${esc(KF.NAMA_SEKOLAH || 'SMKS Sentosa')}" width="84" height="84">
+    <span class="alis" id="alis"></span><h1 id="judul"></h1><p class="desk" id="desk"></p>
     <form id="f" novalidate></form>
     <p class="galat" id="galat" role="alert">${esc(pesan || '')}</p>
+    <p class="kecil" id="alih"></p>
+    <p class="sekolah"><b>${esc(KF.NAMA_SEKOLAH || 'SMKS Sentosa')}</b> · Cilawu, Garut</p>
   </div></div>`;
+  const KEPALA = {
+    'siswa-nama': ['PUSAT PEMBELAJARAN', 'Selamat Datang', 'Masukkan nama lengkapmu untuk membuka MPI, tugas, ujian, dan nilai di kelasmu.'],
+    'siswa-buat': ['LOGIN PERTAMA', 'Buat Sandimu', 'Hanya kamu yang tahu. Minimal 6 huruf, jangan diberitahukan ke teman.'],
+    'siswa-sandi': ['PUSAT PEMBELAJARAN', 'Halo!', 'Masukkan sandimu untuk masuk ke kelas.'],
+    'guru-sandi': ['MASUK GURU', 'Selamat Datang', 'Masukkan sandi guru untuk membuka halaman guru.'],
+    'guru-pasang': ['PEMASANGAN PERTAMA', 'Buat Sandi Guru', 'Masukkan kode pasang dari Log Apps Script, lalu buat sandi guru.']
+  };
+  const profil = n => `<div class="profil"><div class="av">${esc(String(n).split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join(''))}</div><div><b>${esc(n)}</b><span>Siswa</span></div></div>`;
   const f = $('#f'), galat = t => { $('#galat').textContent = t || ''; };
   const medanSandi = (id, label, auto, bantu = '') => `<div class="medan"><label for="${id}">${label}</label><div class="sandi"><input id="${id}" type="password" autocomplete="${auto}" required>
     <button type="button" class="lihat" aria-label="Tampilkan sandi" data-for="${id}">${ik('mata')}</button></div>${bantu ? `<span class="bantu">${bantu}</span>` : ''}</div>`;
-  const tombol = t => `<button class="tb penuh" type="submit">${t}</button>`;
+  const tombol = t => `<button class="tb penuh" type="submit">${t} →</button>`;
 
   function gambar() {
-    $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.mode));
     galat('');
+    const kp = KEPALA[st.mode + '-' + st.langkah] || KEPALA['siswa-nama'];
+    $('#alis').textContent = kp[0];
+    $('#judul').textContent = st.langkah === 'sandi' && st.mode === 'siswa' ? `Halo, ${namaPanggil(st.namaTampil)}!` : kp[1];
+    $('#desk').textContent = kp[2];
+    $('#alih').innerHTML = st.mode === 'guru' ? `Siswa? <button type="button" class="teks" data-m="siswa">Masuk sebagai siswa</button>` : `Bapak/Ibu guru? <button type="button" class="teks" data-m="guru">Masuk sebagai guru</button>`;
+    $$('[data-m]', $('#alih')).forEach(b => b.onclick = () => { st.mode = b.dataset.m; st.langkah = st.mode === 'guru' ? 'sandi' : 'nama'; gambar(); });
     if (st.mode === 'guru') {
       f.innerHTML = st.langkah === 'pasang'
-        ? `<div class="sapa"><b>Pertama kali memasang</b>Masukkan kode pasang dari Log Apps Script, lalu buat sandi guru.</div>
-           <div class="medan"><label for="kode">Kode pasang</label><input id="kode" autocomplete="one-time-code" autocapitalize="characters" required></div>
+        ? `<div class="medan"><label for="kode">Kode pasang</label><input id="kode" autocomplete="one-time-code" autocapitalize="characters" required></div>
            ${medanSandi('s1', 'Sandi guru baru', 'new-password', 'Minimal 8 karakter.')}${medanSandi('s2', 'Ulangi sandi', 'new-password')}
            ${tombol('Simpan sandi & masuk')}<p style="text-align:center;margin:8px 0 0"><button type="button" class="teks" id="balik">Kembali</button></p>`
         : `<input type="text" name="username" value="guru" autocomplete="username" hidden>
@@ -96,16 +111,18 @@ function halMasuk(pesan) {
     } else if (st.langkah === 'nama') {
       f.innerHTML = `<div class="medan besar"><label for="nama">Nama lengkap</label>
           <input id="nama" autocomplete="username" autocapitalize="characters" spellcheck="false" required value="${esc(st.nama)}">
-          <span class="bantu">Tulis nama lengkap sesuai daftar kelas.</span></div>${tombol('Lanjut')}`;
+          </div>${tombol('Lanjut')}<p class="catatan">Pertama kali masuk? Ketik namamu seperti di daftar kelas, lalu buat sandi sendiri.</p>`;
     } else {
       const baru = st.langkah === 'buat';
-      f.innerHTML = `<div class="sapa"><b>${esc(st.namaTampil)}</b>${baru ? 'Ini pertama kalinya kamu masuk. Buat sandimu sendiri dan ingat baik-baik.' : 'Masukkan sandimu.'}</div>
+      f.innerHTML = `${profil(st.namaTampil)}
         <input type="text" autocomplete="username" value="${esc(st.namaTampil)}" hidden>
-        ${baru ? medanSandi('s1', 'Buat sandi', 'new-password', 'Minimal 6 huruf/angka. Jangan beri tahu teman.') + medanSandi('s2', 'Ulangi sandi', 'new-password')
+        ${baru ? medanSandi('s1', 'Sandi baru', 'new-password') + '<div class="kuat" id="kuat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' + medanSandi('s2', 'Ulangi sandi', 'new-password')
                : medanSandi('s1', 'Sandi', 'current-password', 'Lupa sandi? Minta guru mengatur ulang.')}
         ${tombol(baru ? 'Simpan sandi & masuk' : 'Masuk')}
         <p style="text-align:center;margin:8px 0 0"><button type="button" class="teks" id="ganti">Bukan kamu? Ganti nama</button></p>`;
     }
+    const s1 = $('#s1'), kuat = $('#kuat');
+    if (s1 && kuat) s1.addEventListener('input', () => { const v = s1.value, n = !v ? 0 : v.length < 6 ? 1 : 2 + (/\d/.test(v) && /[a-z]/i.test(v) ? 1 : 0) + (v.length >= 10 ? 1 : 0); $$('i', kuat).forEach((x, i) => x.classList.toggle('on', i < n)); });
     const nm = $('#nama');
     if (nm) nm.addEventListener('input', () => { const p = nm.selectionStart; nm.value = nm.value.toUpperCase(); nm.setSelectionRange(p, p); });
     $$('.lihat', f).forEach(b => b.onclick = () => { const i = $('#' + b.dataset.for); const t = i.type === 'password'; i.type = t ? 'text' : 'password'; b.innerHTML = ik(t ? 'mataT' : 'mata'); b.setAttribute('aria-label', t ? 'Sembunyikan sandi' : 'Tampilkan sandi'); });
@@ -114,7 +131,6 @@ function halMasuk(pesan) {
     if ($('#pertama')) $('#pertama').onclick = () => { st.langkah = 'pasang'; gambar(); };
     if ($('#balik')) $('#balik').onclick = () => { st.langkah = 'sandi'; gambar(); };
   }
-  $$('.seg button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; st.langkah = st.mode === 'guru' ? 'sandi' : 'nama'; gambar(); });
 
   f.onsubmit = async e => {
     e.preventDefault(); galat('');
