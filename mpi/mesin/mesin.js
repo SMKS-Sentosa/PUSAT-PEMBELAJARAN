@@ -10,42 +10,9 @@ const SVGI={orang:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6
  kamera:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>',kirim:'<path d="M4 12l16-8-6 16-3-7Z"/>',jam:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 const si=(n)=>`<svg viewBox="0 0 24 24">${SVGI[n]}</svg>`;
 
-/* ===== Avatar pendamping ===== */
-const AVDEFS=p=>`<defs>
- <radialGradient id="${p}Skin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffeadb"/><stop offset=".55" stop-color="#f6c4a2"/><stop offset="1" stop-color="#d98d6b"/></radialGradient>
- <radialGradient id="${p}Hair" cx=".35" cy=".2" r=".9"><stop offset="0" stop-color="#8a5634"/><stop offset=".6" stop-color="#5a341d"/><stop offset="1" stop-color="#2e1a0e"/></radialGradient>
- <radialGradient id="${p}Eye" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#6b4228"/><stop offset=".6" stop-color="#2a170b"/><stop offset="1" stop-color="#0d0704"/></radialGradient>
- <radialGradient id="${p}Blush"><stop offset="0" stop-color="#ff8a8a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a8a" stop-opacity="0"/></radialGradient>
- <linearGradient id="${p}Shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#eaa52c"/></linearGradient>
- <linearGradient id="${p}Cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a1f0c" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".22"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1f0c" stop-opacity=".4"/></linearGradient>
- <radialGradient id="${p}Hat" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fbe3a3"/><stop offset="1" stop-color="#c9963f"/></radialGradient>
- <filter id="${p}Blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
-const HAT=p=>`<g><ellipse cx="100" cy="64" rx="74" ry="15" fill="#5a3a12" opacity=".25" filter="url(#${p}Blur)"/>
- <path d="M62 60 Q64 20 100 20 Q136 20 138 60 Z" fill="url(#${p}Hat)"/><path d="M62 60 Q64 20 100 20 Q136 20 138 60 Z" fill="url(#${p}Cyl)"/>
- <path d="M64 49 Q100 56 136 49 L137 57 Q100 64 63 57 Z" fill="#e2574c"/>
- <ellipse cx="100" cy="60" rx="72" ry="14" fill="url(#${p}Hat)"/><ellipse cx="100" cy="57" rx="62" ry="8" fill="#fff" opacity=".18"/></g>`;
-let wearHat=false,uid=0;
-function face(expr='senyum'){const p='v'+(uid++);
- const HAIR='M40 104 Q34 44 100 40 Q166 44 160 104 L152 98 L148 82 L138 92 L130 74 L118 88 L106 70 L94 86 L82 72 L72 90 L62 80 L56 98 Z';
- const TORSO='M74 150 Q66 152 64 166 L60 200 Q60 208 70 208 L130 208 Q140 208 140 200 L136 166 Q134 152 126 150 Z';
- const mouth={senyum:`<path d="M93 128 Q100 135 107 128" fill="none" stroke="#8a3b2c" stroke-width="3.2" stroke-linecap="round"/>`,
-  senang:`<path d="M88 125 Q100 144 112 125 Z" fill="#8a3b2c"/><path d="M91 126.5 Q100 131 109 126.5" fill="#fff" opacity=".92"/><path d="M95 136 Q100 139 105 136" fill="#e2706a"/>`,
-  hmm:`<path d="M94 131 Q101 128 107 132" fill="none" stroke="#8a3b2c" stroke-width="3.2" stroke-linecap="round"/>`,
-  wow:`<ellipse cx="100" cy="131" rx="5" ry="6" fill="#8a3b2c"/>`}[expr];
- const brow=expr==='hmm'?`<path d="M68 92 Q77 86 87 91" fill="none" stroke="#4a2a16" stroke-width="3.6" stroke-linecap="round"/><path d="M113 95 L131 94" fill="none" stroke="#4a2a16" stroke-width="3.6" stroke-linecap="round"/>`
-  :expr==='senang'?`<path d="M69 93 Q78 88 87 93 M113 93 Q122 88 131 93" fill="none" stroke="#4a2a16" stroke-width="3.4" stroke-linecap="round"/>`:'';
- const eyes=expr==='senang'?`<path d="M70 110 Q78 101 86 110 M114 110 Q122 101 130 110" fill="none" stroke="#2a170b" stroke-width="4.2" stroke-linecap="round"/>`
-  :`<ellipse cx="78" cy="108" rx="9" ry="11" fill="url(#${p}Eye)"/><ellipse cx="122" cy="108" rx="9" ry="11" fill="url(#${p}Eye)"/><circle cx="81.5" cy="103.5" r="3.4" fill="#fff"/><circle cx="125.5" cy="103.5" r="3.4" fill="#fff"/><circle cx="75" cy="113" r="1.6" fill="#fff" opacity=".8"/><circle cx="119" cy="113" r="1.6" fill="#fff" opacity=".8"/>`;
- return `<svg viewBox="${wearHat?'26 14 148 148':'32 34 136 136'}" aria-hidden="true">${AVDEFS(p)}
- <path d="${TORSO}" fill="url(#${p}Shirt)"/><path d="M66 170 H134 M64 186 H136" stroke="#fff7e0" stroke-width="7" opacity=".85"/><path d="${TORSO}" fill="url(#${p}Cyl)"/>
- <ellipse cx="100" cy="156" rx="34" ry="9" fill="#7a3d22" opacity=".28" filter="url(#${p}Blur)"/>
- <circle cx="42" cy="112" r="11" fill="url(#${p}Skin)"/><circle cx="158" cy="112" r="11" fill="url(#${p}Skin)"/>
- <ellipse cx="100" cy="104" rx="60" ry="54" fill="url(#${p}Skin)"/>
- <path d="M50 96 Q100 70 150 96 Q150 120 100 112 Q50 120 50 96 Z" fill="#7a3d22" opacity=".22" filter="url(#${p}Blur)"/>
- ${eyes}${brow}<ellipse cx="66" cy="126" rx="13" ry="8" fill="url(#${p}Blush)"/><ellipse cx="134" cy="126" rx="13" ry="8" fill="url(#${p}Blush)"/>
- <ellipse cx="100" cy="119" rx="3.5" ry="2.5" fill="#d98d6b" opacity=".6"/>${mouth}<ellipse cx="80" cy="76" rx="22" ry="12" fill="#fff" opacity=".12"/>
- <path d="${HAIR}" fill="url(#${p}Hair)"/><path d="M62 62 Q90 46 128 54" fill="none" stroke="#c88a5e" stroke-width="5" stroke-linecap="round" opacity=".45"/>
- ${wearHat?HAT(p):''}</svg>`;}
+/* ===== Pendamping: ikon umpan balik (tanpa avatar) ===== */
+const FACE={senyum:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',senang:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',hmm:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.4v.4M12 16.5v.3"/>',wow:'<path d="M12 3l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16l-5.1 2.6 1-5.6-4.1-4 5.7-.8Z"/>'};
+function face(expr='senyum'){return `<svg viewBox="0 0 24 24" class="fx-${expr}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${FACE[expr]||FACE.senyum}</svg>`;}
 const coach=(t,e='senyum')=>`<div class="coach only-s"><div class="face" data-e="${e}"></div><div class="bub">${t}</div></div>`;
 const paintFaces=()=>$$('.coach .face').forEach(f=>{f.innerHTML=face(f.dataset.e||'senyum');});
 function react(sec,ok,msg){const c=sec.querySelector('.coach');if(!c)return;const f=c.querySelector('.face');
@@ -176,18 +143,12 @@ function pasang(D){
   $('next').textContent=cur===0?'Mulai':last?'Selesaikan MPI':done?'Kembali ke Belajar':'Lanjut';
   location.hash='l'+cur;window.scrollTo({top:0,behavior:'smooth'});}
  $('prev').onclick=()=>go(cur-1);
- $('next').onclick=()=>{if(cur===scr.length-2){if(window.DARI_PUSAT){go(cur+1);simpanPusat();return;}openBox();return;}if(cur===scr.length-1){MPI_KEMBALI();return;}go(cur+1);};
+ $('next').onclick=()=>{if(cur===scr.length-2){if(window.DARI_PUSAT){go(cur+1);simpanPusat();return;}go(cur+1);return;}if(cur===scr.length-1){MPI_KEMBALI();return;}go(cur+1);};
  function simpanPusat(){const el=$('simpanStatus'),id=new URLSearchParams(location.search).get('id');if(!el)return;el.textContent='Menyimpan kemajuan…';
   if(!window.API){el.textContent='Kemajuan tidak tersimpan (server belum terhubung).';return;}
-  API.panggil('mpiSelesai',{mpi:id}).then(r=>{const K={kostum:'Kostum',aksesoris:'Aksesoris',pet:'Pet'},T={P:'Perunggu',S:'Perak',E:'Emas'};el.textContent='Kemajuan tersimpan di akunmu.'+(r&&r.box?' Kamu dapat misteri box '+K[r.box.kat]+' '+T[r.box.tingkat]+'! Buka di menu Koleksi.':'');}).catch(e=>{el.innerHTML='';el.append(e.message+' ');const b=document.createElement('button');b.className='chip';b.textContent='Coba lagi';b.onclick=simpanPusat;el.append(b);});}
+  API.panggil('mpiSelesai',{mpi:id}).then(r=>{const K={kostum:'Kostum',aksesoris:'Aksesoris',pet:'Pet'},T={P:'Perunggu',S:'Perak',E:'Emas'};el.textContent='Kemajuan tersimpan di akunmu.';}).catch(e=>{el.innerHTML='';el.append(e.message+' ');const b=document.createElement('button');b.className='chip';b.textContent='Coba lagi';b.onclick=simpanPusat;el.append(b);});}
  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')go(cur-1);});
  $('tayang').onclick=e=>{const on=document.body.classList.toggle('tayang');e.currentTarget.setAttribute('aria-pressed',on);toast(on?'Mode tayang: tampilkan dari HP guru ke proyektor':'Kembali ke tampilan siswa');};
- // misteri box
- const big=$('big'),mBtn=$('mBtn');$('prizeArt').innerHTML=AVDEFS('q')+HAT('q');
- function openBox(){big.classList.remove('shake','open');$('mT').textContent='Box Perunggu · Aksesoris';$('mP').textContent='Hadiah karena MPI selesai. Jenis box ditentukan guru.';mBtn.textContent='Buka box';mBtn.dataset.s='0';mBtn.disabled=false;$('modal').classList.add('on');}
- mBtn.onclick=()=>{if(mBtn.dataset.s==='0'){mBtn.dataset.s='1';mBtn.disabled=true;big.classList.add('shake');
-   setTimeout(()=>{big.classList.remove('shake');big.classList.add('open');$('mT').textContent='Topi Pantai';$('mP').innerHTML='<span class="tag">Perunggu · Aksesoris</span>';mBtn.textContent='Pakai sekarang';mBtn.disabled=false;},900);}
-  else{wearHat=true;$('modal').classList.remove('on');$('doneFace').innerHTML=face('senang');paintFaces();go(scr.length-1);}};
  paintFaces();$('doneFace').innerHTML=face('senang');
  const h=+(location.hash.match(/^#l(\d+)/)||[])[1];go(isNaN(h)?0:h);}
 })();

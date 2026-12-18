@@ -1,5 +1,5 @@
 /* Pusat Pengajaran SMKS Sentosa — halaman web (satu halaman, rute lewat #).
-   Siswa: #beranda #belajar #koleksi #karakter #akun   Guru: #g #g-kelas?id=..&tab=siswa|mpi #g-hadiah?kelas=.. #g-akun
+   Siswa: #beranda #belajar #akun   Guru: #g #g-kelas?id=..&tab=siswa|mpi #g-akun
    Data lewat API (api.js) ke Apps Script. */
 (function () {
 'use strict';
@@ -35,11 +35,11 @@ function rute() { const [h, q] = location.hash.slice(1).split('?'); return { hal
 function ke(h) { if (location.hash === '#' + h) jalankan(); else location.hash = h; }
 const muat = (t = 'Memuat…') => `<div class="muat" style="min-height:40vh;background:none"><span class="putar"></span>${t}</div>`;
 const namaPanggil = n => { const w = String(n || '').split(' ')[0] || ''; return w.charAt(0) + w.slice(1).toLowerCase(); };
-const tingkatSaya = () => (SAYA.kelas[0] || {}).tingkat || 'X';
+const sapaan = () => { const j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; };
+const inisial = n => String(n || '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('');
 
 /* ================= mulai ================= */
 async function mulai() {
-  ITEM.pasangCSS();
   if (!API.token()) return halMasuk();
   try { SAYA = await API.panggil('saya'); }
   catch (e) {
@@ -55,11 +55,10 @@ window.addEventListener('hashchange', () => { if (SAYA) jalankan(); });
 function jalankan() {
   const r = rute();
   if (SAYA.peran === 'guru') {
-    const H = { g: halGuruBeranda, 'g-kelas': halGuruKelas, 'g-hadiah': halGuruHadiah, 'g-akun': halGuruAkun };
+    const H = { g: halGuruBeranda, 'g-kelas': halGuruKelas, 'g-akun': halGuruAkun };
     return (H[r.hal] || halGuruBeranda)(r.p);
   }
-  if (!SAYA.karakter && r.hal !== 'karakter') return ke('karakter?awal=1');
-  const H = { beranda: halBeranda, belajar: halBelajar, koleksi: halKoleksi, karakter: halKarakter, akun: halAkun };
+  const H = { beranda: halBeranda, belajar: halBelajar, akun: halAkun };
   (H[r.hal] || halBeranda)(r.p);
 }
 
@@ -161,7 +160,7 @@ function halMasuk(pesan) {
       }
       API.simpanToken(token);
       SAYA = await API.panggil('saya');
-      location.hash = SAYA.peran === 'guru' ? 'g' : (SAYA.karakter ? 'beranda' : 'karakter?awal=1');
+      location.hash = SAYA.peran === 'guru' ? 'g' : 'beranda';
       jalankan();
     } catch (err) {
       sibuk(false);
@@ -181,9 +180,7 @@ async function keluar() {
 
 /* ================= kerangka siswa ================= */
 function kerangkaSiswa(aktif, isi) {
-  const t = Tema.dariTingkat(tingkatSaya()), w = Tema.WARNA[t];
-  document.documentElement.style.setProperty('--acc', w[0]); document.documentElement.style.setProperty('--acc2', w[1]);
-  const N = [['beranda', 'rumah', 'Beranda'], ['belajar', 'buku', 'Belajar'], ['koleksi', 'hadiah', 'Koleksi'], ['akun', 'kunci', 'Akun']];
+  const N = [['beranda', 'rumah', 'Beranda'], ['belajar', 'buku', 'Belajar'], ['akun', 'orang', 'Akun']];
   app.innerHTML = `<div class="kerangka"><main class="isi" id="isi">${isi}</main>
    <nav class="nav" aria-label="Menu siswa">${N.map(([h, i, l]) => `<a href="#${h}" ${h === aktif ? 'aria-current="page"' : ''}>${ik(i)}${l}</a>`).join('')}</nav></div>`;
   window.scrollTo(0, 0);
@@ -196,34 +193,13 @@ function daftarMpiSaya() {
 async function ambilBelajar() { BELAJAR = await API.panggil('belajar'); return BELAJAR; }
 const urlMpi = id => `mpi/mpi.html?id=${encodeURIComponent(id)}&dari=pusat`;
 
-/* ---------- item & misteri box ---------- */
-const KAT_L = { kostum: 'Kostum', aksesoris: 'Aksesoris', pet: 'Pet', acak: 'Acak' };
-const TK_L = { P: 'Perunggu', S: 'Perak', E: 'Emas' };
-const pecah = x => { const [id, v] = String(x || '').split(':'); return ITEM.BY[id] ? [id, +v || 0] : null; };
-const opsiPakai = pk => ({ kostum: pecah(pk && pk.kostum), aks: ((pk && pk.aksesoris) || []).map(pecah).filter(Boolean) });
-const avatarSaya = (o = {}, pk = SAYA.pakai) => ITEM.avatar(Object.assign({ dasar: SAYA.karakter || ITEM.DASAR.awal, label: 'Avatar ' + SAYA.nama }, opsiPakai(pk), o));
-const petSaya = (pk = SAYA.pakai) => { const p = pecah(pk && pk.pet); return p ? ITEM.pet(p[0], p[1]) : ''; };
-function gambarItem(x, diam = 1) {
-  const [id, v] = pecah(x), it = ITEM.BY[id], dasar = SAYA.karakter || ITEM.DASAR.awal;
-  if (it.kat === 'kostum') return ITEM.avatar({ kostum: [id, v], diam, dasar });
-  if (it.kat === 'pet') return ITEM.pet(id, v, { diam });
-  return ITEM.avatar({ aks: [[id, v]], diam, dasar });
-}
-const BOXW = { P: ['#f3c58f', '#a8622c'], S: ['#f2f5f8', '#8995a3'], E: ['#fff1b8', '#c58b17'] };
-function boxSVG(t, kelas = '') {
-  const [a, b] = BOXW[t] || BOXW.P;
-  return `<svg class="box ${kelas}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bx${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="bs${t}"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>${t === 'E' ? `<circle class="fx-denyut" cx="60" cy="66" r="58" fill="url(#bs${t})"/>` : ''}<ellipse cx="60" cy="108" rx="40" ry="6" fill="#000" opacity=".15"/><rect x="22" y="52" width="76" height="54" rx="8" fill="url(#bx${t})"/><rect x="16" y="40" width="88" height="18" rx="6" fill="url(#bx${t})"/><rect x="54" y="40" width="12" height="66" fill="#e2574c"/><path d="M60 40 Q44 22 38 32 Q40 42 60 40 Q76 22 82 32 Q80 42 60 40Z" fill="#e2574c"/><text x="60" y="88" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" opacity=".9">?</text>${t !== 'P' ? `<path class="fx-kilau" d="M98 30 Q98 36 104 36 Q98 36 98 42 Q98 36 92 36 Q98 36 98 30Z" fill="#fff"/>` : ''}</svg>`;
-}
 const tgl = ms => new Date(ms).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /* ---------- beranda ---------- */
 async function halBeranda() {
-  const t = Tema.dariTingkat(tingkatSaya());
   const isi = kerangkaSiswa('beranda', `
-   <section class="hero" id="hero"><div class="hi"><small>${esc(Tema.TEMPAT[t])} · ${esc(SAYA.kelas.map(k => k.nama).join(' · '))}</small><h1 id="sapa">Halo, ${esc(namaPanggil(SAYA.nama))}</h1></div>
-     <div class="av" id="heroAv">${avatarSaya()}</div><div class="pet" id="heroPet" ${petSaya() ? '' : 'hidden'}>${petSaya()}</div>
-     <a class="kaca" href="#karakter" style="left:16px;bottom:18px">${ik('pensil')}Ubah avatar</a>
-     <a class="kaca boxk" href="#koleksi" id="heroBox" style="right:16px;bottom:18px">${boxSVG('P')}Koleksi</a></section>
+   <section class="sambut"><div class="sb-isi"><small>${esc(SAYA.kelas.map(k => k.nama).join(' · '))}</small><h1>${esc(sapaan())}, ${esc(namaPanggil(SAYA.nama))}</h1><p>Siap belajar hari ini?</p></div>
+     <img class="sb-logo" src="aset/logo-sentosa.png" alt="" width="64" height="64"></section>
    <section class="sec"><div class="kartu prog" id="prog"><div class="baris1"><b>MPI selesai</b><span>…</span></div><div class="bar"><i style="width:0"></i></div></div></section>
    <section class="sec"><h2>Hari ini</h2><div id="hariIni">${muat()}</div></section>
    <section class="sec"><h2>Menu</h2><div class="menu">
@@ -232,12 +208,9 @@ async function halBeranda() {
      <button data-segera="Ujian"><span class="ik c2">${ik('ujian')}</span>Ujian</button>
      <button data-segera="Nilai"><span class="ik c4">${ik('bintang')}</span>Nilai</button>
      <button data-segera="Kehadiran"><span class="ik c5">${ik('kalender')}</span>Hadir</button></div></section>`);
-  const w = Tema.pasang($('#hero'), t, [$('#heroAv'), $('#heroPet')]);
-  $('#sapa').textContent = Tema.sapaan(w) + ', ' + namaPanggil(SAYA.nama);
   $$('[data-segera]', isi).forEach(b => b.onclick = () => toast(`Menu ${b.dataset.segera} segera hadir.`));
   try {
     const B = await ambilBelajar(), list = daftarMpiSaya(), semua = list.flatMap(d => d.items.map(it => Object.assign({ mapel: d.nama }, it)));
-    if (B.boxBaru) $('#heroBox').innerHTML = `${boxSVG('E')}<span class="lencana">${B.boxBaru}</span>box baru`;
     const sel = semua.filter(it => B.selesai.includes(it.id)).length, pr = semua.length ? Math.round(sel / semua.length * 100) : 0;
     $('#prog').innerHTML = `<div class="baris1"><b>MPI selesai ${sel} dari ${semua.length}</b><span>${pr}%</span></div><div class="bar"><i style="width:${pr}%"></i></div>`;
     const dibuka = semua.filter(it => B.buka[it.id]).sort((a, b) => (B.selesai.includes(a.id) - B.selesai.includes(b.id)) || (B.buka[b.id] - B.buka[a.id])).slice(0, 3);
@@ -267,149 +240,11 @@ async function halBelajar() {
   } catch (e) { $('#daftar').innerHTML = `<div class="sec"><div class="kartu kosong">${esc(e.message)}</div></div>`; }
 }
 
-/* ---------- karakter ---------- */
-function halKarakter(p) {
-  const awal = p.get('awal') === '1' || !SAYA.karakter;
-  const DS = ITEM.DASAR, d = Object.assign({}, DS.awal, SAYA.karakter || {});
-  let tab = 'baju';
-  const html = `<div class="atas">${awal ? '' : `<a class="kembali" href="#koleksi" aria-label="Kembali ke Koleksi">${ik('kiri')}</a>`}<h1>${awal ? 'Buat karaktermu' : 'Ubah karakter'}</h1></div>
-   ${awal ? `<p class="catatan" style="padding:0 18px">Pilih baju, rambut, ekspresi, dan warna kulit. Bisa diubah lagi kapan saja.</p>` : ''}
-   <section class="sec"><div class="panggung" id="pg"></div>
-    <div class="tabs" role="tablist" id="tb"></div><div id="op"></div></section>
-   <div class="lengket ${awal ? 'tanpa-nav' : ''}"><button class="tb penuh" id="simpan">${awal ? 'Simpan & mulai' : 'Simpan'}</button></div>`;
-  let isi;
-  if (awal) { app.innerHTML = `<div class="kerangka"><main class="isi" style="padding-bottom:20px" id="isi">${html}</main></div>`; isi = $('#isi'); const t = Tema.dariTingkat(tingkatSaya()); document.documentElement.style.setProperty('--acc', Tema.WARNA[t][0]); }
-  else isi = kerangkaSiswa('koleksi', html);
-  const BK = [['baju', 'Baju'], ['rambut', 'Rambut'], ['ekspresi', 'Ekspresi'], ['kulit', 'Kulit']];
-  const VB = { baju: '34 128 132 132', bawah: '34 128 132 132', rambut: '14 8 172 172', ekspresi: '38 60 124 92' };
-  const opsiAv = (k, i) => ITEM.avatar({ dasar: Object.assign({}, d, { [k]: i }), diam: 1, vb: VB[k] });
-  const grid = (list, k) => `<div class="opsi">${list.map((n, i) => `<button aria-pressed="${d[k] === i}" data-k="${k}" data-i="${i}">${opsiAv(k, i)}<span>${esc(n)}</span></button>`).join('')}</div>`;
-  const warna = (judul, list, k) => `<div class="warna"><span>${judul}</span>${list.map(([n, c], i) => `<button aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${d[k] === i}" data-k="${k}" data-i="${i}" style="background:${c}"></button>`).join('')}</div>`;
-  function gambar() {
-    $('#pg').innerHTML = ITEM.avatar({ dasar: d, label: 'Pratinjau avatar' });
-    $('#tb').innerHTML = BK.map(([k, l]) => `<button class="tab" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join('');
-    $('#op').innerHTML = tab === 'baju' ? grid(DS.BAJU, 'baju') + warna('Warna baju', DS.WARNA_BAJU, 'warnaBaju') + '<div class="warna"><span>Bawahan</span></div>' + grid(DS.BAWAH, 'bawah')
-      : tab === 'rambut' ? grid(DS.RAMBUT, 'rambut') + warna('Warna rambut', DS.WARNA_RAMBUT, 'warnaRambut')
-      : tab === 'ekspresi' ? grid(DS.EKSPRESI, 'ekspresi') : warna('Warna kulit', DS.KULIT, 'kulit');
-  }
-  isi.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.tab) { tab = b.dataset.tab; gambar(); }
-    else if (b.dataset.k) { d[b.dataset.k] = +b.dataset.i; gambar(); }
-  });
-  $('#simpan').onclick = async () => {
-    const b = $('#simpan'); b.disabled = true; b.textContent = 'Menyimpan…';
-    try { SAYA.karakter = (await API.panggil('simpanKarakter', d)).karakter; toast('Avatar tersimpan'); ke('beranda'); }
-    catch (e) { toast(e.message); b.disabled = false; b.textContent = awal ? 'Simpan & mulai' : 'Simpan'; }
-  };
-  gambar();
-}
-
-/* ---------- koleksi (misteri box & item) ---------- */
-async function halKoleksi() {
-  const isi = kerangkaSiswa('koleksi', `<div class="atas"><h1>Koleksi</h1><a class="tb kecil dua" href="#karakter">${ik('pensil')}Karakter</a></div>
-   <section class="sec"><div class="panggung" id="pg"></div></section>
-   <section class="sec"><h2>Misteri box <small id="jb"></small></h2><div id="boxes">${muat()}</div></section>
-   <section class="sec" id="secItem" hidden><h2>Item saya <small id="ji"></small></h2><div class="tabs" role="tablist" id="tb"></div><div id="grid"></div></section>
-   <div class="lengket" id="lk" hidden><button class="tb penuh" id="simpan">Simpan tampilan</button></div>`);
-  const salin = o => JSON.parse(JSON.stringify(o));
-  let pk = salin(SAYA.pakai || { kostum: null, aksesoris: [], pet: null }), tab = 'kostum', H;
-  const panggung = () => { const pt = petSaya(pk); $('#pg').innerHTML = avatarSaya({ label: 'Pratinjau avatar' }, pk) + (pt ? `<div class="pet">${pt}</div>` : ''); };
-  panggung();
-  try { H = await API.panggil('hadiah'); }
-  catch (e) { $('#boxes').innerHTML = `<div class="kartu kosong">${esc(e.message)}</div>`; return; }
-  pk = salin(H.pakai); SAYA.pakai = salin(H.pakai); panggung();
-  const kol = H.koleksi.filter(pecah);
-  const katDari = x => ITEM.BY[pecah(x)[0]].kat;
-  const punya = k => kol.filter(x => katDari(x) === k).sort((a, b) => 'ESP'.indexOf(ITEM.BY[pecah(a)[0]].t) - 'ESP'.indexOf(ITEM.BY[pecah(b)[0]].t) || (a < b ? -1 : 1));
-  const dipakai = x => katDari(x) === 'aksesoris' ? pk.aksesoris.includes(x) : pk[katDari(x)] === x;
-
-  function gambarBox() {
-    $('#jb').textContent = H.box.length ? H.box.length + ' belum dibuka' : '';
-    $('#boxes').innerHTML = H.box.length ? `<div class="boxgrid">${H.box.map(b => `<div class="boxk2">${boxSVG(b.tingkat)}<b>${KAT_L[b.kat]} · ${TK_L[b.tingkat]}</b><small>${esc(b.alasan)}</small>
-        <button class="tb kecil penuh" data-buka="${esc(b.id)}">Buka</button></div>`).join('')}</div>`
-      : '<div class="kartu kosong">Belum ada box. Box didapat dari menyelesaikan MPI dan dari guru.</div>';
-  }
-  function gambarGrid() {
-    $('#secItem').hidden = false;
-    $('#ji').textContent = kol.length + ' item';
-    $('#tb').innerHTML = ['kostum', 'aksesoris', 'pet'].map(k => `<button class="tab" role="tab" aria-selected="${tab === k}" data-tab="${k}">${KAT_L[k]} <span style="color:var(--mute)">${punya(k).length}</span></button>`).join('');
-    const list = punya(tab);
-    $('#grid').innerHTML = list.length ? `<div class="itemgrid">${list.map(x => { const [id, v] = pecah(x), it = ITEM.BY[id], on = dipakai(x);
-        return `<button class="itemk ${it.t}" aria-pressed="${on}" data-item="${esc(x)}">${on ? '<span class="on">Dipakai</span>' : ''}${gambarItem(x)}<span>${esc(ITEM.namaItem(it, v))}</span><span><span class="badge ${it.t}">${TK_L[it.t]}</span></span></button>`; }).join('')}</div>
-        <p class="catatan">Ketuk item untuk memakai atau melepasnya, lalu tekan Simpan.</p>`
-      : `<div class="kartu kosong" style="margin-top:10px">Belum punya ${KAT_L[tab].toLowerCase()}. Buka misteri box untuk mendapatkannya.</div>`;
-  }
-  function pakai(x) {
-    const it = ITEM.BY[pecah(x)[0]];
-    if (it.kat === 'aksesoris') {
-      if (pk.aksesoris.includes(x)) pk.aksesoris = pk.aksesoris.filter(y => y !== x);
-      else {
-        /* aksesoris di tempat yang sama (mis. dua topi) saling menggantikan; paling banyak 3 */
-        const slot = y => { const b = ITEM.BY[pecah(y)[0]]; return Object.keys(b.f(ITEM.Kit(), ITEM.varian(b)[0].pal) || {}).filter(k => k !== 'depan'); };
-        const sb = slot(x);
-        pk.aksesoris = pk.aksesoris.filter(y => pecah(y)[0] !== it.id && !slot(y).some(t => sb.includes(t)));
-        pk.aksesoris.push(x);
-        if (pk.aksesoris.length > 3) pk.aksesoris.shift();
-      }
-    } else pk[it.kat] = pk[it.kat] === x ? null : x;
-    $('#lk').hidden = JSON.stringify(pk) === JSON.stringify(SAYA.pakai);
-    panggung(); gambarGrid();
-  }
-  async function simpan() {
-    const b = $('#simpan'); b.disabled = true; b.textContent = 'Menyimpan…';
-    try { SAYA.pakai = (await API.panggil('simpanPakai', pk)).pakai; pk = salin(SAYA.pakai); $('#lk').hidden = true; toast('Tampilan tersimpan'); }
-    catch (e) { toast(e.message); }
-    b.disabled = false; b.textContent = 'Simpan tampilan';
-  }
-  async function bukaBox(id) {
-    const b = H.box.find(x => x.id === id); if (!b) return;
-    const m = document.createElement('div');
-    m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Membuka misteri box');
-    m.innerHTML = `<div class="kartu"><div id="mArt">${boxSVG(b.tingkat, 'goyang')}</div><b id="mT">Membuka box ${KAT_L[b.kat]} ${TK_L[b.tingkat]}…</b><p class="catatan" id="mP" style="margin:0"></p><div id="mB" style="display:grid;gap:8px;width:100%"></div></div>`;
-    document.body.append(m);
-    const tombol = (t, f, dua) => { const x = document.createElement('button'); x.className = 'tb penuh' + (dua ? ' dua' : ''); x.textContent = t; x.onclick = f; $('#mB', m).append(x); return x; };
-    const tutup = () => m.remove();
-    try {
-      const [r] = await Promise.all([API.panggil('bukaBox', { id }), new Promise(s => setTimeout(s, 1300))]);
-      if (r.habis) {
-        $('#mArt', m).innerHTML = boxSVG(b.tingkat);
-        $('#mT', m).textContent = 'Semua item di box ini sudah kamu miliki';
-        $('#mP', m).textContent = 'Box disimpan sampai ada item baru.';
-        tombol('Tutup', tutup).focus();
-      } else {
-        H.box = H.box.filter(x => x.id !== id);
-        if (r.item && !kol.includes(r.item)) kol.push(r.item);
-        const [iid, v] = pecah(r.item), it = ITEM.BY[iid];
-        $('#mArt', m).innerHTML = `<div class="item muncul">${gambarItem(r.item, 0)}</div>`;
-        $('#mT', m).textContent = ITEM.namaItem(it, v);
-        $('#mP', m).innerHTML = `<span class="badge ${it.t}">${TK_L[it.t]}</span> ${KAT_L[it.kat]} baru untuk koleksimu`;
-        tombol('Pakai sekarang', async () => { tutup(); tab = it.kat; if (!dipakai(r.item)) pakai(r.item); await simpan(); $('#pg').scrollIntoView({ behavior: 'smooth' }); }).focus();
-        tombol('Nanti saja', tutup, true);
-        tab = it.kat;
-      }
-      gambarBox(); gambarGrid();
-    } catch (e) {
-      $('#mArt', m).innerHTML = boxSVG(b.tingkat);
-      $('#mT', m).textContent = e.message;
-      tombol('Tutup', tutup).focus();
-    }
-  }
-  isi.onclick = e => {
-    const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.tab) { tab = t.dataset.tab; gambarGrid(); }
-    else if (t.dataset.item) pakai(t.dataset.item);
-    else if (t.dataset.buka) bukaBox(t.dataset.buka);
-    else if (t.id === 'simpan') simpan();
-  };
-  gambarBox(); gambarGrid();
-}
-
 /* ---------- akun ---------- */
 function halAkun() {
   kerangkaSiswa('akun', `<div class="atas"><h1>Akun</h1></div>
    <section class="sec"><div class="kartu" style="display:flex;gap:14px;align-items:center">
-     <div style="width:84px;flex:none">${avatarSaya({ diam: 1, vb: '14 8 172 172' })}</div>
+     <div class="inisial">${esc(inisial(SAYA.nama))}</div>
      <div><b style="font-size:17px">${esc(SAYA.nama)}</b><div class="catatan" style="margin:2px 0 0">${esc(SAYA.kelas.map(k => k.nama).join(' · '))}</div></div></div>
      <p class="catatan">Lupa sandi? Minta guru menekan "Atur ulang", lalu masuk lagi dan buat sandi baru.</p></section>
    <section class="sec"><button class="tb dua penuh" id="klr">${ik('keluar')}Keluar dari HP ini</button></section>`);
@@ -418,16 +253,14 @@ function halAkun() {
 
 /* ================= guru ================= */
 function kerangkaGuru(aktif, isi) {
-  document.documentElement.style.setProperty('--acc', '#0b8fa8');
-  const N = [['g', 'rumah', 'Beranda'], ['g-hadiah', 'hadiah', 'Hadiah'], ['g-akun', 'orang', 'Akun']];
+  const N = [['g', 'rumah', 'Beranda'], ['g-akun', 'orang', 'Akun']];
   app.innerHTML = `<div class="kerangka lebar"><main class="isi" id="isi">${isi}</main>
    <nav class="nav" aria-label="Menu guru">${N.map(([h, i, l]) => `<a href="#${h}" ${h === aktif ? 'aria-current="page"' : ''}>${ik(i)}${l}</a>`).join('')}</nav></div>`;
   window.scrollTo(0, 0);
   return $('#isi');
 }
 async function halGuruBeranda() {
-  const w = Tema.waktu();
-  kerangkaGuru('g', `<div class="atas"><h1>${Tema.sapaan(w)}, Bapak/Ibu</h1></div>
+  kerangkaGuru('g', `<div class="atas"><h1>${sapaan()}, Bapak/Ibu</h1></div>
    <section class="sec"><h2>Kelas</h2><div id="kls">${muat()}</div></section>
    <section class="sec"><div class="kartu"><b>Segera hadir</b><p class="catatan" style="margin-top:4px">Absensi, Nilai, Tugas, Ujian, Jurnal, dan Rekap akan ditambahkan bertahap.</p></div></section>`);
   try {
@@ -522,22 +355,13 @@ async function guruMpi(k) {
   try { r = await API.panggil('daftarBuka', { kelas: k.id }); }
   catch (e) { bag.innerHTML = `<div class="sec"><div class="kartu kosong">${esc(e.message)}</div></div>`; return; }
   const list = (window.DAFTAR || []).filter(d => k.mapel.includes(d.dir));
-  const opsi = (o, pilih) => Object.entries(o).map(([v, l]) => `<option value="${v}" ${v === pilih ? 'selected' : ''}>${l}</option>`).join('');
-  bag.innerHTML = `<section class="sec"><div class="kartu"><b>Box saat siswa menyelesaikan MPI</b><p class="catatan" style="margin-top:2px">Setiap siswa ${esc(k.nama)} mendapat 1 box saat pertama kali menyelesaikan MPI.</p>
-     <div style="display:flex;gap:8px;margin-top:10px"><div class="medan" style="flex:1;margin:0"><label for="hK">Kategori</label><select id="hK">${opsi(KAT_L, r.hadiah.kat)}</select></div>
-     <div class="medan" style="flex:1;margin:0"><label for="hT">Tingkat</label><select id="hT">${opsi(TK_L, r.hadiah.tingkat)}</select></div></div></div></section>
-   <p class="catatan" style="padding:12px 18px 0">Nyalakan saklar untuk membuka MPI bagi siswa ${esc(k.nama)}. MPI yang tertutup terkunci di HP siswa.</p>` +
+  bag.innerHTML = `<p class="catatan" style="padding:12px 18px 0">Nyalakan saklar untuk membuka MPI bagi siswa ${esc(k.nama)}. MPI yang tertutup terkunci di HP siswa.</p>` +
     list.map(d => `<section class="sec"><h2>${esc(d.nama)}</h2>${d.items.map(it => {
       const buka = !!r.buka[it.id], sel = r.selesai[it.id] || 0;
       return `<div class="baris"><span class="no">${it.p}</span><span class="t">${esc(it.judul)}<small>${buka ? `Dibuka · ${sel}/${r.jumlah} siswa selesai` : esc(it.bab)}</small></span>
         <a class="teks" href="mpi/mpi.html?id=${encodeURIComponent(it.id)}" target="_blank" rel="noopener" aria-label="Lihat MPI ${esc(it.judul)}">Lihat</a>
         <button class="saklar" role="switch" aria-checked="${buka}" data-mpi="${esc(it.id)}" aria-label="Buka ${esc(it.judul)}"></button></div>`;
     }).join('')}</section>`).join('');
-  const aturBox = async () => {
-    try { await API.panggil('aturHadiahMpi', { kelas: k.id, kat: $('#hK').value, tingkat: $('#hT').value }); toast('Pengaturan box disimpan'); }
-    catch (e) { toast(e.message); }
-  };
-  $('#hK').onchange = aturBox; $('#hT').onchange = aturBox;
   $$('.saklar', bag).forEach(b => b.onclick = async () => {
     const buka = b.getAttribute('aria-checked') !== 'true';
     b.setAttribute('aria-checked', buka); b.disabled = true;
@@ -545,63 +369,6 @@ async function guruMpi(k) {
     catch (e) { b.setAttribute('aria-checked', !buka); toast(e.message); }
     b.disabled = false;
   });
-}
-
-async function halGuruHadiah(p) {
-  const kelas = SAYA.kelas, k = kelas.find(x => x.id === p.get('kelas')) || kelas[0];
-  const isi = kerangkaGuru('g-hadiah', `<div class="atas"><h1>Hadiah</h1></div>
-   <section class="sec"><div class="chips gulir" role="group" aria-label="Pilih kelas">${kelas.map(x => `<button class="chip" aria-pressed="${x.id === k.id}" data-kelas="${esc(x.id)}">${esc(x.nama)}</button>`).join('')}</div></section>
-   <div id="bag">${muat()}</div>`);
-  $$('[data-kelas]', isi).forEach(b => b.onclick = () => ke('g-hadiah?kelas=' + encodeURIComponent(b.dataset.kelas)));
-  const bag = $('#bag');
-  let r;
-  try { r = await API.panggil('daftarHadiah', { kelas: k.id }); }
-  catch (e) { bag.innerHTML = `<div class="sec"><div class="kartu kosong">${esc(e.message)}</div></div>`; return; }
-  const st = { kat: 'kostum', tk: 'P' };
-  const ALASAN = ['Hadir tepat waktu', 'Tugas tepat waktu', 'Nilai tuntas', 'Remedial tuntas', 'Aktif di kelas'];
-  bag.innerHTML = `<section class="sec"><div class="kartu"><b>Beri misteri box · ${esc(k.nama)}</b>
-     <div class="lbl">Kategori</div><div class="chips" id="cKat"></div>
-     <div class="lbl">Tingkat</div><div class="chips" id="cTk"></div>
-     <div class="lbl"><label for="alasan">Alasan (dilihat siswa)</label></div>
-     <div class="medan pendek" style="margin:0"><input id="alasan" maxlength="80" placeholder="Contoh: Aktif berdiskusi"></div>
-     <div class="chips" style="margin-top:8px">${ALASAN.map(a => `<button class="chip" data-alasan="${esc(a)}">${esc(a)}</button>`).join('')}</div></div></section>
-   <section class="sec"><h2>Pilih siswa <small id="jp"></small></h2>
-     ${r.siswa.length ? `<label class="cek semua"><input type="checkbox" id="semua"><span class="t">Pilih semua (${r.siswa.length} siswa)</span></label>` +
-       r.siswa.map(s => `<label class="cek"><input type="checkbox" data-s="${esc(s.id)}"><span class="t">${esc(s.nama)}<small>${s.belum} box belum dibuka · ${s.item} item${s.aktif ? '' : ' · belum masuk'}</small></span></label>`).join('')
-       : '<div class="kartu kosong">Belum ada siswa di kelas ini.</div>'}</section>
-   <section class="sec"><h2>Riwayat</h2>${r.riwayat.length ? r.riwayat.map(g => `<div class="baris"><span style="width:40px;flex:none">${boxSVG(g.tingkat)}</span><span class="t">${KAT_L[g.kat] || g.kat} ${TK_L[g.tingkat] || ''} · ${g.jumlah} siswa<small>${esc(g.alasan)} · ${tgl(g.waktu)}</small></span></div>`).join('')
-       : '<div class="kartu kosong">Belum ada box yang dikirim.</div>'}
-     <p class="catatan">Box saat MPI selesai diatur di kartu kelas → tab MPI.</p></section>
-   <div class="lengket"><button class="tb penuh" id="kirim" disabled>Kirim box</button></div>`;
-  const dipilih = () => $$('[data-s]', bag).filter(c => c.checked).map(c => c.dataset.s);
-  function gambar() {
-    $('#cKat').innerHTML = Object.entries(KAT_L).map(([v, l]) => `<button class="chip" aria-pressed="${st.kat === v}" data-kat="${v}">${l}</button>`).join('');
-    $('#cTk').innerHTML = Object.entries(TK_L).map(([v, l]) => `<button class="chip ${v}" aria-pressed="${st.tk === v}" data-tk="${v}">${l}</button>`).join('');
-    const n = dipilih().length;
-    $('#jp').textContent = n ? n + ' dipilih' : '';
-    const b = $('#kirim'); b.disabled = !n;
-    b.textContent = n ? `Kirim box ${KAT_L[st.kat]} ${TK_L[st.tk]} ke ${n} siswa` : 'Pilih siswa dulu';
-  }
-  bag.onclick = e => {
-    const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.kat) { st.kat = t.dataset.kat; gambar(); }
-    else if (t.dataset.tk) { st.tk = t.dataset.tk; gambar(); }
-    else if (t.dataset.alasan) { $('#alasan').value = t.dataset.alasan; }
-  };
-  bag.onchange = e => {
-    if (e.target.id === 'semua') $$('[data-s]', bag).forEach(c => { c.checked = e.target.checked; });
-    else if ($('#semua')) { const c = $$('[data-s]', bag); $('#semua').checked = c.every(x => x.checked); }
-    gambar();
-  };
-  $('#kirim').onclick = async () => {
-    const siswa = dipilih(), alasan = $('#alasan').value.trim();
-    if (!alasan) { toast('Tulis alasan singkat dulu.'); $('#alasan').focus(); return; }
-    if (!confirm(`Kirim box ${KAT_L[st.kat]} ${TK_L[st.tk]} ke ${siswa.length} siswa?\nAlasan: ${alasan}`)) return;
-    const b = $('#kirim'); b.disabled = true; b.textContent = 'Mengirim…';
-    try { const x = await API.panggil('beriBox', { siswa, kat: st.kat, tingkat: st.tk, alasan }); toast(`${x.jumlah} box terkirim`); halGuruHadiah(p); }
-    catch (err) { toast(err.message); gambar(); }
-  };
-  gambar();
 }
 
 function halGuruAkun() {
