@@ -17,7 +17,8 @@ const gelap=c=>hsl(c)[2]<.3;
 const acak=s=>()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};
 /* gradasi bahan: terang kiri-atas, gelap kanan-bawah */
 const bahan=(k,c)=>lg(k,[[0,terang(c,.1)],[.55,c],[1,terang(c,-.13)]],0,0,.35,1);
-const kulitG=(k,c)=>rg(k,[[0,terang(c,.09)],[.55,c],[1,terang(c,-.12)]],.4,.32,.75);
+const kulitG=(k,c)=>once(k,'kulit'+c,i=>`<radialGradient id="${i}" gradientUnits="userSpaceOnUse" cx="84" cy="82" r="175">${stops([[0,terang(c,.1)],[.3,c],[1,terang(c,-.17)]])}</radialGradient>`);
+const kain=(k,c)=>once(k,'kain'+c,i=>`<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="52" y1="146" x2="150" y2="214">${stops([[0,terang(c,.1)],[.5,c],[1,terang(c,-.14)]])}</linearGradient>`);
 const lipat=(d,c,w=2.6,o=.16)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
 const jahit=(d,c,o=.55,w=.9)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="2.4 1.9" stroke-linecap="round" opacity="${o}"/>`;
 const lipatan=(k,d,c)=>lipat(d,terang(c,-.34),2.4,.16)+`<path d="${d}" fill="none" stroke="${terang(c,.3)}" stroke-width=".9" stroke-linecap="round" opacity=".22" transform="translate(-1.4 -.6)"/>`;
@@ -117,30 +118,30 @@ HD.rambut=function(k,d,adaTopi){const st=RAMBUT_L[d.rambut]||RAMBUT_L[0],c=D.WAR
   st.ikat2?[[44,96],[156,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${rg(k,[[0,'#ff8a7a'],[.6,'#e2574c'],[1,'#a8322a']],.35,.3,.8)}"/><circle cx="${x-2}" cy="${y-2.2}" r="1.8" fill="#fff" opacity=".5"/>`).join(''):'';
  const anak=(adaTopi||st.a||st.tipis?[]:['M88 42 q-3 -4 -1 -8','M108 41 q4 -3 3 -7','M124 45 q5 -2 7 -6']).concat(['M41.5 100 q-3 6 -1 11','M158.5 100 q3 6 1 11']).map(p=>`<path d="${p}" fill="none" stroke="${terang(c,.05)}" stroke-width=".9" stroke-linecap="round" opacity=".75"/>`).join('');
  const dp=depanD.map(p=>`<path d="${p}" fill="${F}"${st.tipis?' opacity=".94"':''}/>`).join('');
- const depan=dp+`<g clip-path="${cd}">${isi}${atasAdaVolume&&!ker?`<path d="M56 72 Q80 40 120 36" fill="none" stroke="${terang(c,-.25)}" stroke-width="5" opacity=".25"/>`:''}${kilap}${depanD.map(tepi).join('')}</g>`+anak+ikat;
+ const depan=dp+`<g clip-path="${cd}">${isi}${atasAdaVolume&&!ker?`<path d="M56 72 Q80 40 120 36" fill="none" stroke="${terang(c,-.25)}" stroke-width="5" opacity=".25"/>`:''}${kilap}${depanD.map(tepi).join('')}</g>`+ikat;
  /* bayangan rambut di dahi (mengikuti bentuk poni) */
  const bayang=st.d.map(p=>`<path d="${p}" fill="#5c2a14" opacity=".28" transform="translate(0 5)" filter="${k.blur(2.4)}"/>`).join('');
  return {belakang:blk,depan,bayang};};
 
 /* ===================== BAJU ===================== */
 const TORSO=P.torso;
-function lipatBadan(k,c){const t=gelap(c)?.24:.16;return `<g clip-path="${clip(k,[TORSO])}">
- ${lipatan(k,'M67 176 Q74 184 71 196',c)}${lipatan(k,cermin('M67 176 Q74 184 71 196'),c)}
- ${lipatan(k,'M78 196 Q84 192 90 197',c)}${lipatan(k,'M112 198 Q118 193 124 196',c)}
+function lipatBadan(k,c){const t=gelap(c)?.24:.16,K=(...a)=>kerut(k,...a,c),M=a=>[a[0],a[1],a[2],a[3],a[4],a[5],a[6]],cm=([x1,y1,cx,cy,x2,y2,w])=>[200-x1,y1,200-cx,cy,200-x2,y2,w];
+ const L=[[64.5,164,71,170,80,176,2.6],[63.5,175,68.5,181,73.5,190,2.1],[61,196,68,195.5,77,199.5,2.2]];
+ return `<g clip-path="${clip(k,[TORSO])}">${L.map(a=>K(...a)+K(...cm(a))).join('')}
  <ellipse cx="100" cy="156" rx="34" ry="9" fill="#000" opacity="${t}" filter="${k.blur(3)}"/>
  <path d="M60 200 Q60 208 70 208 L130 208 Q140 208 140 200 Z" fill="#000" opacity=".1"/>
- ${jahit('M61.5 202.5 H138.5',gelap(c)?terang(c,.35):terang(c,-.3))}
- ${jahit('M73 153.5 Q66 160 65 172',gelap(c)?terang(c,.35):terang(c,-.3),.45)}${jahit(cermin('M73 153.5 Q66 160 65 172'),gelap(c)?terang(c,.35):terang(c,-.3),.45)}
+ ${jahit('M61.5 202.5 H138.5',gelap(c)?terang(c,.35):terang(c,-.3),.45)}
  </g>`;}
 function lenganHD(k,c,j,o={}){const d=j==='pendek'?P.lenganPd:P.lengan,st=gelap(c)?terang(c,.35):terang(c,-.3);let s='';
- for(const [p,m] of [[d,0],[cermin(d),1]]){const f=x=>m?cermin(x):x;
-  s+=`<path d="${p}" fill="${bahan(k,c)}"/>${o.pola?`<path d="${p}" fill="${k.pola(...o.pola)}" opacity=".9"/>`:''}<path d="${p}" fill="${k.cyl()}"/>`;
-  s+=`<g clip-path="${clip(k,[p])}">`+(j==='pendek'?lipatan(k,f('M60 166 Q57 174 60 181'),c)+jahit(f('M48.5 179.5 Q55 185.5 62.5 183.5'),st):
-   lipatan(k,f('M50 181 Q55 184 59 180'),c)+lipatan(k,f('M48.5 186 Q53 189 57.5 186'),c)+lipatan(k,f('M62 168 Q57 172 57 178'),c)+jahit(f('M47 188 Q51 195 59 193'),st))+`</g>`;}
- if(o.manset){const m=j==='pendek'?['M47 181 Q54 188 62 186 L63 182 Q55 184 48 177 Z']:['M46 190 Q48 200 58 197 L60 192 Q52 194 47 186 Z'];s+=m.concat(m.map(cermin)).map(p=>`<path d="${p}" fill="${o.manset}"/><g clip-path="${clip(k,[p])}">${[0,2,4,6,8,10,12,14].map(i=>`<path d="M${40+i*1.6} 170 l8 40" stroke="#000" stroke-width=".6" opacity=".12" transform="${p.includes('M47')||p.includes('M46')?'':`translate(${i*.2} 0)`}"/>`).join('')}</g>`).join('');}
+ for(const [p,m] of [[d,0],[cermin(d),1]]){const f=x=>m?cermin(x):x,K=(x1,y1,cx,cy,x2,y2,w)=>m?kerut(k,200-x1,y1,200-cx,cy,200-x2,y2,w,c):kerut(k,x1,y1,cx,cy,x2,y2,w,c);
+  if(j!=='pendek')s+=`<ellipse cx="${m?147:53}" cy="200.5" rx="7.5" ry="2.6" fill="#3b1d10" opacity=".3" filter="${k.blur(1.2)}"/>`;
+  s+=`<path d="${p}" fill="${kain(k,c)}"/>${o.pola?`<path d="${p}" fill="${k.pola(...o.pola)}" opacity=".9"/>`:''}<path d="${p}" fill="${k.cyl()}" opacity=".7"/>`;
+  s+=`<g clip-path="${clip(k,[p])}">`+(j==='pendek'?K(64.5,183,60,181.5,54.5,179.5,2)+jahit(f('M48.5 179.5 Q55 185.5 62.5 183.5'),st,.45):
+   K(61,188,56.5,187,51.5,185.6,2.1)+K(62.4,183.6,58,182,53,180.2,1.7)+K(68,176,63,172.5,57.5,170.5,1.8)+jahit(f('M47 188 Q51 195 59 193'),st,.45))+`</g>`;}
+ if(o.manset){const m=j==='pendek'?['M47 181 Q54 188 62 186 L63 182 Q55 184 48 177 Z']:['M46 190 Q48 200 58 197 L60 192 Q52 194 47 186 Z'];s+=m.concat(m.map(cermin)).map(p=>`<path d="${p}" fill="${o.manset}"/><path d="${p}" fill="${k.cyl()}" opacity=".5"/>`).join('');}
  return s;}
 HD.baju=function(k,d){const c=D.WARNA_BAJU[d.warnaBaju]?.[1]||'#f6c445',pt=hsl(c)[2]>.85,j=d.baju,st=pt?'#9fb4cc':terang(c,-.3),gl=terang(c,pt?-.18:.3);
- let badan=`<path d="${TORSO}" fill="${bahan(k,c)}"/>`;
+ let badan=`<path d="${TORSO}" fill="${kain(k,c)}"/>`;
  if(j===0)badan+=`<g clip-path="${clip(k,[TORSO])}">${[170,186].map(y=>`<path d="M58 ${y} Q100 ${y+3} 142 ${y}" stroke="${pt?'#9fb4cc':'#fff7e0'}" stroke-width="6" fill="none" opacity=".75"/>`).join('')}</g>`;
  badan+=`<path d="${TORSO}" fill="${k.cyl()}"/>`+lipatBadan(k,c);
  const rib=(cc)=>`<path d="M77 150 Q100 171 123 150" stroke="${cc}" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M77 150 Q100 171 123 150" stroke="#000" stroke-width="6.5" fill="none" stroke-dasharray="1 1.6" opacity=".12"/>${jahit('M79.5 154.5 Q100 172 120.5 154.5',terang(cc,-.25),.5)}`;
@@ -150,7 +151,7 @@ HD.baju=function(k,d){const c=D.WARNA_BAJU[d.warnaBaju]?.[1]||'#f6c445',pt=hsl(c
   badan+=`<path d="M100 166 V${j===3?208:180}" stroke="#000" stroke-opacity=".14" stroke-width="5"/><path d="M97.5 166 V${j===3?208:180}" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>${jahit(`M102.6 166 V${j===3?206:179}`,st,.5)}`+
    (j===3?[176,188,200]:[168,176]).map(y=>`<circle cx="100" cy="${y}" r="2.5" fill="${rg(k,[[0,'#fff'],[1,terang(c,-.22)]],.35,.3,.8)}"/><circle cx="99.3" cy="${y}" r=".45" fill="#000" opacity=".35"/><circle cx="100.7" cy="${y}" r=".45" fill="#000" opacity=".35"/>`).join('')+
    [`M84 150 L100 166 L80 174 Q76 162 84 150 Z`,`M116 150 L100 166 L120 174 Q124 162 116 150 Z`].map(p=>`<path d="${p}" fill="#000" opacity=".16" transform="translate(0 2.5)" filter="${k.blur(1.2)}"/><path d="${p}" fill="${bahan(k,j===4?terang(c,-.1):kc)}"/><g clip-path="${clip(k,[p])}">${jahit(p.replace(/ Z$/,''),st,.5)}</g>`).join('');}
- const lengan=lenganHD(k,c,j===2||j===3?'panjang':'pendek',j===3?{manset:bahan(k,terang(c,-.06))}:j===4?{manset:bahan(k,terang(c,-.12))}:{});
+ const lengan=lenganHD(k,c,j===2||j===3?'panjang':'pendek',j===3?{manset:kain(k,terang(c,-.06))}:j===4?{manset:kain(k,terang(c,-.12))}:{});
  return {badan,lengan,gl};};
 
 /* ===================== BAWAHAN ===================== */
@@ -178,15 +179,41 @@ HD.sepatu=function(k,c){return [84,116].map(x=>{const up=`M${x-15} 239.5 Q${x-15
  <ellipse cx="${x-7}" cy="231" rx="3" ry="1.6" fill="#fff" opacity=".28"/>`;}).join('');};
 
 /* ===================== SUSUN (tubuh, tangan, bayangan) ===================== */
-const TANGAN='M44 195 Q44 188 51.5 188.5 Q59.5 189.5 60.5 197 Q61 205.5 53 207 Q45 207.5 44 200 Z',JEMPOL='M56.5 191.5 Q62.5 190.5 63 196.5 Q62.6 201 58.2 200.4 Z';
-HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit,-.2);
- const tangan=[0,1].map(m=>{const f=p=>m?cermin(p):p;return `<path d="${f(TANGAN)}" fill="${KG}"/><path d="${f(JEMPOL)}" fill="${KG}"/><path d="${f('M57 192 Q60 195 58.5 200')}" stroke="${bay}" stroke-width="1.2" fill="none" opacity=".55"/>${[[47,203.5],[50.5,205],[54,204.5]].map(([x,y])=>`<path d="${f(`M${x} ${y-2} Q${x+.6} ${y} ${x+.2} ${y+1}`)}" stroke="${bay}" stroke-width="1" fill="none" opacity=".5"/>`).join('')}<ellipse cx="${m?151:49}" cy="192.5" rx="3" ry="2" fill="#fff" opacity=".3"/>`;}).join('');
+const TANGAN='M46 188 L59 190 Q61.6 198 61 203.5 Q60.4 211 53 211.8 Q45.4 212 44.8 204.4 Q44.4 196 46 188 Z',JEMPOL='M57.6 197.4 Q63 197 63.3 202.4 Q63.2 206.6 59 206.5 Q57.2 202.2 57.6 197.4 Z';
+HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit,-.22);
+ const tangan=[0,1].map(m=>{const f=p=>m?cermin(p):p,X=x=>m?200-x:x;return `<path d="${f(TANGAN)}" fill="${KG}"/><path d="${f(JEMPOL)}" fill="${KG}"/>
+  <path d="${f('M58.6 200 Q60 203.6 59.1 206.4')}" stroke="${bay}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".6"/>
+  ${[[49.8,211.8,50.1,207.4],[53.6,211.9,53.8,207.8]].map(([x1,y1,x2,y2])=>`<path d="${runcing(X(x1),y1,X((x1+x2)/2),(y1+y2)/2,X(x2),y2,1.2)}" fill="${bay}" opacity=".55"/>`).join('')}
+  <ellipse cx="${X(48.8)}" cy="205" rx="2.2" ry="3.4" fill="#fff" opacity=".22" filter="${k.blur(.8)}"/>`;}).join('');
  const kaki=[74,104].map(x=>`<rect x="${x}" y="200" width="22" height="34" rx="8" fill="${KG}"/>`).join('');
  return `${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="60" ry="8" fill="#000" opacity=".16" filter="${k.blur(4)}"/><ellipse cx="100" cy="245" rx="40" ry="3.6" fill="#000" opacity=".22" filter="${k.blur(1.5)}"/>
  ${kaki}${L.kaki}${L.sepatu}
- ${[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')}${L.lengan}
- ${tangan}
+ ${[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')}
+ ${tangan}${L.lengan}
  ${L.badan}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
+
+/* ---------- rambut Belah Samping v2: jumput rambut menyatu dengan bentuk ---------- */
+function qpt(a,c,b,t){const u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}
+function potongQ(a,c,b,t0,t1,n=8){const p=[];for(let i=0;i<=n;i++)p.push(qpt(a,c,b,t0+(t1-t0)*i/n));return 'M'+p.map(q=>q.map(f1).join(' ')).join(' L');}
+function rambutSamping(k,d,adaTopi,c){const A=[148,72],C=[112,94],B=[66,70],Pp=[66,43],N=6,E=t=>qpt(A,C,B,t),add=(p,dx,dy)=>[p[0]+dx,p[1]+dy];
+ const F=ru(k,[[0,terang(c,.2)],[.45,c],[1,terang(c,-.17)]],84,46,105),gl=terang(c,-.3),tr=terang(c,.36);
+ let d0='M40 106 Q34 42 100 40 Q166 42 160 106 Q157 84 148 72',tips=[],vals=[];
+ for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,tm=(t0+t1)/2-.22/N,V1=i===N-1?B:add(E(t1),-1,-4.5),T=add(E(tm),1.8,6.2),c1=add(E(t0+.28/N),1,3.4),c2=add(E(tm+.42/N),0,2.4);
+  d0+=` Q${c1.map(f1).join(' ')} ${T.map(f1).join(' ')} Q${c2.map(f1).join(' ')} ${V1.map(f1).join(' ')}`;tips.push(T);if(i<N-1)vals.push(V1);}
+ d0+=' Q52 82 45.5 108.5 Q42 104 40 106 Z';
+ const alur=p=>[Pp,[p[0]-2,Pp[1]+1+(p[1]-Pp[1])*.08],p];
+ const groove=vals.map(v=>{const [a,cc,b]=alur(v);return `<path d="${potongQ(a,cc,b,.58,1)}" stroke="${gl}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".38" filter="${k.blur(.5)}"/><path d="${potongQ(a,cc,b,.3,.6)}" stroke="${gl}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".28"/>`;}).join('');
+ const kilau=tips.map((t,i)=>{const [a,cc,b]=alur(t);return `<path d="${potongQ(a,cc,b,.4,.62)}" stroke="${tr}" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".42" filter="${k.blur(.6)}"/><path d="${potongQ(a,cc,b,.45,.57)}" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".28"/>`;}).join('');
+ const helai=tips.flatMap(t=>[-2.4,2.2].map(o=>{const [a,cc,b]=alur(add(t,o,-1.5));return `<path d="${potongQ(a,cc,b,.15,1)}" stroke="${o<0?gl:tr}" stroke-width=".8" fill="none" opacity="${o<0?.3:.22}"/>`;})).join('');
+ const mahkota=[[150,62],[157,80],[159.5,98],[124,44],[140,52],[48,84],[43,98],[54,60],[90,41]].map(([x,y],i)=>`<path d="M${Pp[0]} ${Pp[1]} Q${f1((Pp[0]+x)/2+(x>Pp[0]?4:-3))} ${f1(Math.min(Pp[1],y)-6)} ${x} ${y}" stroke="${i%2?tr:gl}" stroke-width="${i%2?.9:1.4}" fill="none" opacity="${i%2?.25:.3}"/>`).join('');
+ const belahan=`<path d="M${Pp[0]} ${Pp[1]-3} Q${Pp[0]-1} ${Pp[1]+8} ${Pp[0]-1.5} ${Pp[1]+18}" stroke="${gl}" stroke-width="1.8" fill="none" opacity=".45" filter="${k.blur(.4)}"/>`;
+ const anak=[tips[1],tips[3]].map(T=>`<path d="${runcing(T[0]-1.2,T[1]-2.4,T[0]+1.8,T[1]+1.2,T[0]+3.6,T[1]+3.6,1.3)}" fill="${terang(c,-.05)}"/>`).join('');
+ const cd=clip(k,[d0]);
+ const depan=`<path d="${d0}" fill="${F}"/><g clip-path="${cd}">${mahkota}${helai}${groove}${kilau}${belahan}<path d="${d0}" fill="none" stroke="${gl}" stroke-width="3.2" opacity=".3"/><ellipse cx="100" cy="40" rx="50" ry="8" fill="#000" opacity=".12" filter="${k.blur(3)}"/></g>${anak}`;
+ const bayang=`<path d="${d0}" fill="#5c2a14" opacity=".3" transform="translate(0 4.5)" filter="${k.blur(2.2)}"/>`;
+ return {belakang:'',depan,bayang};}
+const rambutUmum=HD.rambut;
+HD.rambut=function(k,d,adaTopi){const st=RAMBUT_L[d.rambut]||RAMBUT_L[0];if(st.n==='Belah Samping')return rambutSamping(k,d,adaTopi,D.WARNA_RAMBUT[d.warnaRambut]?.[1]||'#5a341d');return rambutUmum(k,d,adaTopi);};
 
 /* ===================== CONTOH ITEM ===================== */
 const cari=(kat,n)=>I.DATA[kat].find(x=>x.n===n);
@@ -286,6 +313,86 @@ cari('pet','Naga Kecil').hd=(k,c)=>{const C=c[0],dk=terang(C,-.25),em=k.emas(),s
   muka:`<ellipse cx="60" cy="40" rx="26" ry="16" fill="${sis}" opacity=".5"/>`,
   jambul:duri+sirip,
   hidungMulut:`<ellipse cx="56.5" cy="60.5" rx="1.1" ry=".8" fill="${terang(C,-.4)}"/><ellipse cx="63.5" cy="60.5" rx="1.1" ry=".8" fill="${terang(C,-.4)}"/><path d="M55 64 Q60 67.5 65 64" stroke="#5a1020" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M62.2 65 l.8 2.4 l.9 -2.6 Z" fill="#fff"/>`});};
+
+
+/* ===================================================================
+   VERSI 2 (revisi setelah masukan guru): bentuk menyatu, bukan tempelan.
+   - cahaya satu sumber (gradasi userSpaceOnUse) agar bagian tubuh tidak tampak terpisah
+   - bulu = bentuk garis luar bergumpal, bukan coretan
+   - motif (belang, helai) berawal dari tepi bentuk lalu terpotong oleh bentuk itu
+   =================================================================== */
+const ru=(k,s,cx,cy,r)=>once(k,'u'+JSON.stringify(s)+cx+cy+r,i=>`<radialGradient id="${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${stops(s)}</radialGradient>`);
+const lu=(k,s,x1,y1,x2,y2)=>once(k,'v'+JSON.stringify(s)+x1+y1+x2+y2,i=>`<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(s)}</linearGradient>`);
+const f1=v=>+v.toFixed(1);
+/* bentuk runcing meruncing: lebar w di awal, 0 di ujung */
+const runcing=(x1,y1,cx,cy,x2,y2,w)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*w/2,ny=dx/L*w/2;
+ return `M${f1(x1+nx)} ${f1(y1+ny)} Q${f1(cx+nx*.6)} ${f1(cy+ny*.6)} ${f1(x2)} ${f1(y2)} Q${f1(cx-nx*.6)} ${f1(cy-ny*.6)} ${f1(x1-nx)} ${f1(y1-ny)} Z`;};
+/* lipatan kain: bulan sabit gelap + punggung terang, berawal dari tepi/jahitan */
+const kerut=(k,x1,y1,cx,cy,x2,y2,w,c)=>`<path d="${runcing(x1,y1,cx,cy,x2,y2,w)}" fill="${terang(c,-.38)}" opacity=".2" filter="${k.blur(.7)}"/><path d="${runcing(x1-1.2,y1-1,cx-1.4,cy-1,x2-1,y2-1,w*.6)}" fill="${terang(c,.35)}" opacity=".2" filter="${k.blur(.6)}"/>`;
+/* garis luar berbulu: gumpalan bulu mengarah ke bawah, besarnya diatur amp(sudut) */
+function berbulu(cx,cy,rx,ry,n,amp,miring=.35){const T=Math.PI*2,pt=(a,f)=>[cx+rx*Math.cos(a)*f,cy+ry*Math.sin(a)*f];let d='',lembah=[];
+ for(let i=0;i<n;i++){const a0=i/n*T,a1=(i+1)/n*T,am=(a0+a1)/2,da=a1-a0,A=amp(am),[x0,y0]=pt(a0,1);if(!i)d=`M${f1(x0)} ${f1(y0)}`;const [x1,y1]=pt(a1,1);
+  if(A<.015){const [qx,qy]=pt(am,1/Math.cos(da/2));d+=` Q${f1(qx)} ${f1(qy)} ${f1(x1)} ${f1(y1)}`;continue;}
+  const sw=(Math.cos(am)>0?1:-1)*miring*da,at=am+sw,[tx,ty]=pt(at,1+A),[c1x,c1y]=pt(a0+(at-a0)*.55,1+A*.6),[c2x,c2y]=pt(at+(a1-at)*.35,1+A*.1);
+  d+=` Q${f1(c1x)} ${f1(c1y)} ${f1(tx)} ${f1(ty)} Q${f1(c2x)} ${f1(c2y)} ${f1(x1)} ${f1(y1)}`;lembah.push([a1,A]);}
+ return {d:d+' Z',lembah,pt};}
+const alurBulu=(k,b,c,o=.24)=>b.lembah.map(([a,A])=>{const [x1,y1]=b.pt(a,1.03),[x2,y2]=b.pt(a-.04,.8-A);return `<path d="${runcing(x1,y1,(x1+x2)/2,(y1+y2)/2,x2,y2,1.8)}" fill="${terang(c,-.3)}" opacity="${o}" filter="${k.blur(.45)}"/>`;}).join('');
+
+/* ---------- Kucing Kampung v2 ---------- */
+cari('pet','Kucing Kampung').hd=(k,c)=>{const C=c[0],dk=terang(C,-.24),krem='#fff6ea',pink='#f7a5bf';
+ const FK=ru(k,[[0,terang(C,.2)],[.45,C],[1,terang(C,-.2)]],50,36,42),FB=ru(k,[[0,terang(C,.12)],[.5,C],[1,terang(C,-.22)]],52,78,30);
+ const near=(a,t)=>{let d=Math.abs(((a-t)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);return d;};
+ const kep=berbulu(60,50,26.5,24,36,a=>{if(a>Math.PI*1.12&&a<Math.PI*1.88)return 0;return .15*Math.exp(-(((Math.min(near(a,.32),near(a,Math.PI-.32)))/.42)**2))+(near(a,Math.PI/2)<.5?.035:0);});
+ const bdn=berbulu(60,87,21,17,28,a=>{if(a>Math.PI*1.1&&a<Math.PI*1.9)return 0;return .08*Math.exp(-(((Math.min(near(a,.05),near(a,Math.PI-.05)))/.35)**2));});
+ const bib=berbulu(60,77,11,12.5,18,a=>a>0&&a<Math.PI?.14:0,.5);
+ /* ekor: garis tengah -> bentuk meruncing, ujung bulat, belang melengkung mengikuti volume */
+ const ekorP=(()=>{const P=[[70,97],[100,104],[106,80],[101,59]],B=t=>{const u=1-t;return [0,1].map(j=>u*u*u*P[0][j]+3*u*u*t*P[1][j]+3*u*t*t*P[2][j]+t*t*t*P[3][j]);};
+  const tg=t=>{const [x2,y2]=B(Math.min(1,t+.01)),[x0,y0]=B(Math.max(0,t-.01)),dx=x2-x0,dy=y2-y0,l=Math.hypot(dx,dy);return [dx/l,dy/l];};
+  const W=t=>(9.4-t*3)/2,L=[],R=[],N=30;
+  for(let i=0;i<=N;i++){const t=i/N,[x,y]=B(t),[tx,ty]=tg(t),w=W(t);L.push([x-ty*w,y+tx*w]);R.push([x+ty*w,y-tx*w]);}
+  const pl=a=>a.map(p=>p.map(f1).join(' ')).join(' L');
+  return {B,tg,W,d:`M${pl(L)} A${f1(W(1))} ${f1(W(1))} 0 0 0 ${pl([R[N]])} L${pl(R.slice().reverse())} Z`,L,R};})();
+ const cincin=[.3,.48,.64,.78,.9].map(t=>{const [x,y]=ekorP.B(t),[tx,ty]=ekorP.tg(t),w=ekorP.W(t)+1.5,nx=-ty*w,ny=tx*w,sw=1.7-t*.5,bw=1.8;
+  return `<path d="M${f1(x+nx)} ${f1(y+ny)} Q${f1(x+tx*(bw+sw))} ${f1(y+ty*(bw+sw))} ${f1(x-nx)} ${f1(y-ny)} Q${f1(x+tx*(bw-sw))} ${f1(y+ty*(bw-sw))} ${f1(x+nx)} ${f1(y+ny)} Z" fill="${dk}"/>`;}).join('');
+ const sisi=(arr,c,w,o,bl)=>`<path d="M${arr.map(p=>p.map(f1).join(' ')).join(' L')}" stroke="${c}" stroke-width="${w}" fill="none" opacity="${o}" filter="${k.blur(bl)}"/>`;
+ const ekor=`<g class="fx-kibas"><path d="${ekorP.d}" fill="${lu(k,[[0,terang(C,-.1)],[.6,terang(C,.06)],[1,C]],70,100,104,58)}"/><g clip-path="${clip(k,[ekorP.d])}">${cincin}${sisi(ekorP.L,terang(C,-.45),4.5,.32,1.2)}${sisi(ekorP.R.slice(6),'#fff',2.2,.3,.9)}<ellipse cx="74" cy="99" rx="8" ry="6" fill="#000" opacity=".25" filter="${k.blur(2)}"/></g></g>`;
+ /* telinga: pangkal tersembunyi di balik kepala, jumbai dalam tumbuh dari pangkal */
+ const TL='M35 41 Q34.5 24 38.6 12.2 Q40.4 9.6 42.6 11.6 Q52.5 18.5 59 28.5 Z',TD='M40.2 34 Q40.6 24.5 42.2 17.4 Q48.5 21.8 53.6 29 Z';
+ const telinga=m=>{const f=p=>m?pcer(p):p;return `<path d="${f(TL)}" fill="${FK}"/><g clip-path="${clip(k,[f(TL)])}"><path d="${f('M38.6 12.2 Q37 26 36 41')}" stroke="${terang(C,-.3)}" stroke-width="3" fill="none" opacity=".25"/></g>
+  <path d="${f(TD)}" fill="${lu(k,[[0,terang(pink,.08)],[1,terang(pink,-.12)]],m?72:48,18,m?72:48,34)}"/><g clip-path="${clip(k,[f(TD)])}"><path d="${f('M41.5 18 Q47 23 52 30')}" stroke="#b5536f" stroke-width="2.5" fill="none" opacity=".25" filter="${k.blur(.6)}"/></g>
+  ${[[44.5,36,42.6,22,2.6],[48.5,35,47.2,25.5,2.2],[52,34,51.6,28,1.8]].map(([x1,y1,x2,y2,w])=>`<path d="${f(runcing(x1,y1,(x1+x2)/2+.6,(y1+y2)/2,x2,y2,w))}" fill="${krem}" opacity=".95"/>`).join('')}`;};
+ /* belang: berawal di luar bentuk, terpotong tepi kepala/badan */
+ const belangKep=[runcing(60,21,60.4,30,60,40,4.2),runcing(54,22,54.6,30,56.6,37.5,3.6),runcing(66,22,65.4,30,63.4,37.5,3.6),runcing(47,24,49,30,52,34,3),runcing(73,24,71,30,68,34,3),runcing(32,47,37.5,48,43.5,50,3.2),runcing(32.5,54,37.5,54.5,42.5,56,2.6),runcing(88,47,82.5,48,76.5,50,3.2),runcing(87.5,54,82.5,54.5,77.5,56,2.6)];
+ const belangBdn=[runcing(37,79,43,82,47,89,3.4),runcing(37.5,88,42.5,90,45.5,96,3),runcing(83,79,77,82,73,89,3.4),runcing(82.5,88,77.5,90,74.5,96,3)];
+ const kaki=[51,69].map(x=>{const pw=elD(x,101.2,7.6,5);return `<path d="${pw}" fill="${ru(k,[[0,'#fffaf3'],[.6,terang(C,.28)],[1,terang(C,.02)]],x-2,98,10)}"/><g clip-path="${clip(k,[pw])}"><ellipse cx="${x}" cy="96" rx="8" ry="2.6" fill="${terang(C,-.35)}" opacity=".3" filter="${k.blur(1)}"/>${[-2.6,0,2.6].slice(0,2).map((o,i)=>`<path d="${runcing(x-1.3+i*2.6,106.4,x-1.2+i*2.6,104.5,x-1.1+i*2.6,102.4,1.3)}" fill="${terang(C,-.38)}" opacity=".45"/>`).join('')}</g>`;}).join('');
+ const hidung=`<path d="M57 59.3 Q60 57.6 63 59.3 Q61.6 62.2 60 62.6 Q58.4 62.2 57 59.3 Z" fill="${lu(k,[[0,'#ffb3cb'],[1,'#d9638c']],60,57.6,60,62.6)}"/><ellipse cx="59" cy="59.2" rx="1" ry=".55" fill="#fff" opacity=".8"/>`;
+ const mulut=`<path d="M60 62.6 V64.2 M55.8 64 Q58 66.6 60 64.2 Q62 66.6 64.2 64" stroke="#7a3a2a" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;
+ const kumis=[0,1].map(m=>{const f=p=>m?pcer(p):p;return [[51.6,62.4],[50.6,64.4],[51.4,66.3]].map(([x,y])=>`<circle cx="${m?120-x:x}" cy="${y}" r=".55" fill="${terang(C,-.25)}" opacity=".7"/>`).join('')+`<path d="${f('M51 62.4 Q42 60 31 58.6 M50.2 64.4 Q41 64.4 31.5 66 M51 66.3 Q43.5 68.6 36 72.2')}" stroke="#fff" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".9"/>`;}).join('');
+ const moncong=[54.6,65.4].map(x=>`<ellipse cx="${x}" cy="62" rx="7.4" ry="6" fill="${ru(k,[[0,krem,1],[.62,krem,.95],[1,krem,0]],x,61.4,7.6)}"/>`).join('')+`<ellipse cx="60" cy="67" rx="5.5" ry="3.6" fill="${ru(k,[[0,krem,.9],[1,krem,0]],60,66.6,5.8)}"/>`;
+ return `${ekor}
+ <ellipse cx="60" cy="106.4" rx="22" ry="2.6" fill="#000" opacity=".24" filter="${k.blur(1)}"/>
+ <path d="${bdn.d}" fill="${FB}"/>
+ <g clip-path="${clip(k,[bdn.d])}">
+  ${belangBdn.map(d=>`<path d="${d}" fill="${dk}" opacity=".85"/>`).join('')}
+  <path d="${bib.d}" fill="${ru(k,[[0,'#ffffff'],[.7,krem],[1,terang(krem,-.06)]],58,76,16)}"/>
+  ${alurBulu(k,bdn,C,.2)}${alurBulu(k,bib,krem,.3)}
+  <ellipse cx="60" cy="73" rx="19" ry="5.5" fill="${terang(C,-.45)}" opacity=".35" filter="${k.blur(2)}"/>
+  <ellipse cx="60" cy="104" rx="20" ry="5" fill="#000" opacity=".14" filter="${k.blur(2)}"/>
+ </g>
+ ${kaki}
+ ${telinga(0)}${telinga(1)}
+ <path d="${kep.d}" fill="${FK}"/>
+ <g clip-path="${clip(k,[kep.d])}">
+  ${belangKep.map(d=>`<path d="${d}" fill="${dk}" opacity=".85"/>`).join('')}
+  ${alurBulu(k,kep,C)}
+  ${[49.5,70.5].map(x=>`<ellipse cx="${x}" cy="53" rx="8" ry="7" fill="${terang(C,-.4)}" opacity=".16" filter="${k.blur(1.4)}"/>`).join('')}
+  <ellipse cx="50" cy="34" rx="13" ry="6.5" fill="#fff" opacity=".2" filter="${k.blur(2.2)}"/>
+  <ellipse cx="60" cy="76" rx="26" ry="8" fill="${terang(C,-.45)}" opacity=".25" filter="${k.blur(2.5)}"/>
+  ${moncong}
+ </g>
+ ${mataPet(k,60,53,10.5,5,'#8bc34a')}
+ ${[44,76].map(x=>`<ellipse cx="${x}" cy="61.5" rx="5.6" ry="3.2" fill="${ru(k,[[0,'#ff8fa3',.55],[1,'#ff8fa3',0]],x,61.5,5.6)}"/>`).join('')}
+ ${hidung}${mulut}${kumis}`;};
 
 I.HD=HD;
 })();

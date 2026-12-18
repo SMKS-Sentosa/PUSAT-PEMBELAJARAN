@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contoh Detail Avatar — Lama vs Baru</title>
+<meta name="claude:search" content="Halaman pratinjau yang membandingkan gambar avatar dan pet versi lama dengan versi detail tinggi, berdampingan dalam kartu. Pengguna mengetuk bulatan warna untuk melihat tiga varian warna tiap item. Gaya kartun bervolume tanpa garis tepi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--teks);font-family:'Plus Jakarta S
 header{padding:22px 18px 8px;max-width:980px;margin:auto}
 h1{font-size:21px;margin:0 0 6px;letter-spacing:-.01em}
 header p{margin:0;color:var(--redup);font-size:14px;line-height:1.5}
+.rev{margin-top:8px!important;background:#e8f1ff;color:#1e3a8a!important;border-radius:10px;padding:8px 10px}
 main{max-width:980px;margin:auto;padding:6px 14px 40px}
 h2{font-size:15px;margin:22px 4px 10px;color:#344054;letter-spacing:.01em}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
@@ -50,6 +52,7 @@ h2{font-size:15px;margin:22px 4px 10px;color:#344054;letter-spacing:.01em}
 <header>
 <h1>Contoh detail avatar: lama dan baru</h1>
 <p>Kiri gambar yang sekarang dipakai, kanan versi detail. Ketuk bulatan warna untuk mencoba 3 varian. Gerak (kedip, kibas, kepak) tetap ringan.</p>
+<p class="rev"><b>Revisi 2:</b> Karakter 1 (rambut, tangan, lipatan baju) dan Kucing Kampung dibuat ulang agar bentuknya menyatu. Bagian lain masih versi pertama.</p>
 </header>
 <main>
 <h2>Karakter dasar</h2>
@@ -83,7 +86,7 @@ const ITEMS=[
  {kat:'kostum',n:'Jas Lab',dasar:KAR[0].dasar,cat:'Lipatan, jahitan, kerah berlapis, saku, pena, kartu nama.'},
  {kat:'aksesoris',n:'Syal',dasar:KAR[1].dasar,cat:'Tekstur rajut, dua lilitan, rumbai; ujung syal berayun.'},
 ];
-const PETS=[{n:'Kucing Kampung',cat:'Bulu, belang, kumis, mata berkilau.'},{n:'Rubah',cat:'Ekor lebat berbulu, ujung telinga gelap.'},{n:'Naga Kecil',cat:'Sisik, sayap berurat, tanduk emas, mata menyala.'}];
+const PETS=[{n:'Kucing Kampung',cat:'Revisi 2: bulu dari bentuk garis luar (pipi, dada), belang dan ekor mengikuti lengkung badan, telinga berjumbai dari pangkal.'},{n:'Rubah',cat:'Ekor lebat berbulu, ujung telinga gelap.'},{n:'Naga Kecil',cat:'Sisik, sayap berurat, tanduk emas, mata menyala.'}];
 const cari=(kat,n)=>ITEM.DATA[kat].find(x=>x.n===n);
 const warna=(it,v)=>{const p=ITEM.varian(it)[v].pal;return p.find(c=>{const [h,s,l]=ITEM.util.hsl(c);return s>.18&&l<.93&&l>.08})||p[0];};
 function gbr(it,v,hd,dasar){if(it.kat==='pet')return ITEM.pet(it.id,v,{hd});if(it.kat==='kostum')return ITEM.avatar({dasar,kostum:[it.id,v],hd});return ITEM.avatar({dasar,aks:[[it.id,v]],hd});}
