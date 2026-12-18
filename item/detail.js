@@ -120,8 +120,8 @@ function lipatBadan(k,c){const t=gelap(c)?.24:.16,K=(...a)=>kerut(k,...a,c),M=a=
  <path d="M60 200 Q60 208 70 208 L130 208 Q140 208 140 200 Z" fill="#000" opacity=".1"/>
  ${jahit('M61.5 202.5 H138.5',gelap(c)?terang(c,.35):terang(c,-.3),.45)}
  </g>`;}
-/* lengan HD: puncak bahu membulat naik sampai pangkal leher, tersembunyi di balik badan -> lengan atas menempel */
-const LENGAN_HD='M78 151 Q57 150 50 167 Q46.5 177 46 192 Q48 202 58 198 Q62 186 72 180 Z',LENGAN_PD_HD='M78 151 Q58 150 51 165 Q47.5 173 47 183 Q54 190 62 187 Q65 180 72 177 Z';
+/* lengan HD = bentuk lengan lama, hanya pangkalnya diteruskan mengikuti garis bahu ke balik badan (tanpa celah, tanpa menggembung) */
+const LENGAN_HD='M77 151 Q67 151.5 64.5 159 Q48.5 171 46 192 Q48 202 58 198 Q62 186 72 180 Z',LENGAN_PD_HD='M77 151 Q67 151.5 64.5 159 Q50 167 47 183 Q54 190 62 187 Q65 180 72 177 Z';
 function lenganHD(k,c,j,o={}){const d=j==='pendek'?LENGAN_PD_HD:LENGAN_HD,st=gelap(c)?terang(c,.35):terang(c,-.3);let s='';
  for(const [p,m] of [[d,0],[cermin(d),1]]){const f=x=>m?cermin(x):x,K=(x1,y1,cx,cy,x2,y2,w)=>m?kerut(k,200-x1,y1,200-cx,cy,200-x2,y2,w,c):kerut(k,x1,y1,cx,cy,x2,y2,w,c);
   s+=`<path d="${p}" fill="${kain(k,c)}"/>${o.pola?`<path d="${p}" fill="${k.pola(...o.pola)}" opacity=".9"/>`:''}<path d="${p}" fill="${k.cyl()}" opacity=".7"/>`;
