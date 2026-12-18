@@ -167,19 +167,18 @@ HD.sepatu=function(k,c){return [84,116].map(x=>{const up=`M${x-15} 239.5 Q${x-15
 
 /* ===================== SUSUN (tubuh, tangan, bayangan) ===================== */
 const TANGAN='M46.4 192 Q48.4 201 58.4 197.2 Q61.8 200.6 61.1 204 Q60.4 209.4 53 209.8 Q45.6 210 44.9 204 Q44.4 197 46.4 192 Z',JEMPOL='M57.6 199.4 Q62.9 199 63.2 203.4 Q63.1 207 59.2 206.9 Q57.4 203.2 57.6 199.4 Z',TEPI_MANSET='M46.4 192 Q48.4 201 58.4 197.2';
-/* referensi chibi 2-2,5 kepala: lengan pendek, tangan kira-kira setinggi tengah badan */
-const BAHU=[[70,158,12],[130,158,-12]],SKALA_LENGAN=.72;
-const lenganChibi=(k,isi)=>BAHU.map(([x,y,r],m)=>`<g clip-path="${clip(k,[m?'M100 0 H260 V300 H100 Z':'M-60 0 H100 V300 H-60 Z'])}"><g transform="translate(${x} ${y}) rotate(${r}) scale(${SKALA_LENGAN}) translate(${-x} ${-y})">${isi}</g></g>`).join('');
+/* lengan jatuh lurus dari bahu: tangan tepat di bawah bahu (permintaan guru) */
+const BAHU=[[68,158,-12,-5],[132,158,12,5]],SKALA_LENGAN=.88;
+const lenganChibi=(k,isi)=>BAHU.map(([x,y,r,dx],m)=>`<g clip-path="${clip(k,[m?'M100 0 H260 V300 H100 Z':'M-60 0 H100 V300 H-60 Z'])}"><g transform="translate(${x+dx} ${y}) rotate(${r}) scale(${SKALA_LENGAN}) translate(${-x} ${-y})">${isi}</g></g>`).join('');
 HD.susun=function(k,kulit,L,rb,kepala){const KG=kulitG(k,kulit),bay=terang(kulit,-.22),manset=L.lengan.includes('<!--manset-->');
- const tangan=[0,1].map(m=>{const f=p=>m?cermin(p):p,X=x=>m?200-x:x;return `<g transform="translate(${X(52.8)} 202) scale(1.3) translate(${-X(52.8)} -202)"><path d="${f(TANGAN)}" fill="${KG}"/><path d="${f(JEMPOL)}" fill="${KG}"/>
+ const tangan=[0,1].map(m=>{const f=p=>m?cermin(p):p,X=x=>m?200-x:x;return `<g transform="translate(${X(52.8)} 202) scale(1.15) translate(${-X(52.8)} -202)"><path d="${f(TANGAN)}" fill="${KG}"/><path d="${f(JEMPOL)}" fill="${KG}"/>
   <path d="${f('M58.8 201.6 Q60.1 204.4 59.3 206.6')}" stroke="${bay}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".6"/>
   ${[[49.8,209.8,50.1,206],[53.6,209.9,53.8,206.3]].map(([x1,y1,x2,y2])=>`<path d="${runcing(X(x1),y1,X((x1+x2)/2),(y1+y2)/2,X(x2),y2,1.2)}" fill="${bay}" opacity=".55"/>`).join('')}
   ${manset?`<g clip-path="${clip(k,[f(TANGAN)])}"><path d="${f(TEPI_MANSET)}" stroke="#3b1d10" stroke-width="4" fill="none" opacity=".35" filter="${k.blur(1.1)}"/></g>`:''}<ellipse cx="${X(48.8)}" cy="204" rx="2.2" ry="3" fill="#fff" opacity=".22" filter="${k.blur(.8)}"/></g>`;}).join('');
  const kaki=[74,104].map(x=>`<rect x="${x}" y="200" width="22" height="34" rx="8" fill="${KG}"/>`).join('');
  return `${L.belakang}${rb.belakang}<ellipse cx="100" cy="246" rx="60" ry="8" fill="#000" opacity=".16" filter="${k.blur(4)}"/><ellipse cx="100" cy="245" rx="40" ry="3.6" fill="#000" opacity=".22" filter="${k.blur(1.5)}"/>
  ${kaki}${L.kaki}${L.sepatu}
- ${lenganChibi(k,[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}
- ${L.badan}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
+ ${L.badan}${lenganChibi(k,[P.lengan,cermin(P.lengan)].map(p=>`<path d="${p}" fill="${KG}"/>`).join('')+L.lengan+tangan)}<ellipse cx="100" cy="156" rx="30" ry="7" fill="#5c2a14" opacity=".28" filter="${k.blur(3)}"/>${L.leher}${kepala}${L.kepala}${L.wajah}${L.tangan}${L.depan}`;};
 
 /* ---------- rambut Belah Samping v2: jumput rambut menyatu dengan bentuk ---------- */
 function qpt(a,c,b,t){const u=1-t;return [u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}
